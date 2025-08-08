@@ -1,0 +1,644 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		441F1B372E8C690E00E4E580 /* AppCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 441F1B362E8C690E00E4E580 /* AppCoordinator.swift */; };
+		4444FD682E4EDAB50014304C /* PhoneConnectivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4444FD642E4EDAB50014304C /* PhoneConnectivityManager.swift */; };
+		4444FD7D2E4EDB640014304C /* SchoolDataModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4444FD7C2E4EDB640014304C /* SchoolDataModels.swift */; };
+		4444FD8B2E5059BD0014304C /* DataImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4444FD8A2E5059BD0014304C /* DataImporter.swift */; };
+		4444FD9A2E5247FE0014304C /* calendar_il_lyons_204_2025_2026.json in Resources */ = {isa = PBXBuildFile; fileRef = 4444FD992E5247FE0014304C /* calendar_il_lyons_204_2025_2026.json */; };
+		4444FD9B2E5247FE0014304C /* calendar_il_glenbard_87_2025_2026.json in Resources */ = {isa = PBXBuildFile; fileRef = 4444FD982E5247FE0014304C /* calendar_il_glenbard_87_2025_2026.json */; };
+		4444FDB12E539D950014304C /* calendar_il_stcharles_303_2025_2026.json in Resources */ = {isa = PBXBuildFile; fileRef = 4444FDB02E539D950014304C /* calendar_il_stcharles_303_2025_2026.json */; };
+		4444FDC32E53DCF80014304C /* JSONValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4444FDC22E53DCF80014304C /* JSONValidator.swift */; };
+		447522122E578EF9006C037F /* districts_version_manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 447522112E578EF9006C037F /* districts_version_manifest.json */; };
+		447D6AE62E7B8D9E004C8142 /* PeriodAssignmentModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 447D6AE52E7B8D9D004C8142 /* PeriodAssignmentModels.swift */; };
+		447D6AE82E7BD4CD004C8142 /* UserPeriodModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 447D6AE72E7BD4CD004C8142 /* UserPeriodModel.swift */; };
+		447D6AEA2E7BD4D8004C8142 /* PeriodAssignmentManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 447D6AE92E7BD4D8004C8142 /* PeriodAssignmentManager.swift */; };
+		447D6AEE2E7C9800004C8142 /* UserProfileService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 447D6AED2E7C9800004C8142 /* UserProfileService.swift */; };
+		448DAF222E99B06A00C2CABB /* SchoolDataService+PrimarySchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 448DAF212E99B06A00C2CABB /* SchoolDataService+PrimarySchedule.swift */; };
+		448DAF262E9B0D2900C2CABB /* SetupDashboardLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 448DAF252E9B0D2900C2CABB /* SetupDashboardLogger.swift */; };
+		448DAF402E9C60D800C2CABB /* SelectionProgressLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 448DAF3F2E9C60D800C2CABB /* SelectionProgressLogger.swift */; };
+		448DAF5C2E9FCE0900C2CABB /* SetupFlowCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 448DAF5B2E9FCE0900C2CABB /* SetupFlowCoordinator.swift */; };
+		448F026C2E81B85D00A50D2C /* DistrictStructure.swift in Sources */ = {isa = PBXBuildFile; fileRef = 448F026B2E81B85D00A50D2C /* DistrictStructure.swift */; };
+		44A352772E542CC500AA5F35 /* calendar_ks_springhill_230_2025_2026.json in Resources */ = {isa = PBXBuildFile; fileRef = 44A352762E542CC500AA5F35 /* calendar_ks_springhill_230_2025_2026.json */; };
+		44A352802E543C8A00AA5F35 /* calendar_il_westchicago_94_2025_2026.json in Resources */ = {isa = PBXBuildFile; fileRef = 44A3527F2E543C8A00AA5F35 /* calendar_il_westchicago_94_2025_2026.json */; };
+		44A3528A2E552B8300AA5F35 /* NotificationExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44A352882E552B8300AA5F35 /* NotificationExtensions.swift */; };
+		44A3BEE62E4E3DA900B87AC7 /* WatchConnectivity.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 44A3BEE52E4E3DA800B87AC7 /* WatchConnectivity.framework */; };
+		44A3BEEC2E4E3EEC00B87AC7 /* BellScheduleModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44A3BEEA2E4E3EEB00B87AC7 /* BellScheduleModels.swift */; };
+		44A3BEFF2E4E86A500B87AC7 /* DateExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44A3BEFE2E4E869800B87AC7 /* DateExtensions.swift */; };
+		44D2F8FB2EA15CCE0005CFD8 /* UserProfileDataModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44D2F8FA2EA15CCE0005CFD8 /* UserProfileDataModel.swift */; };
+		44D2F8FD2EA15D160005CFD8 /* PeriodAssignmentAccessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44D2F8FC2EA15D160005CFD8 /* PeriodAssignmentAccessor.swift */; };
+		44D2F9012EA2E2C20005CFD8 /* LunchTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44D2F9002EA2E2C20005CFD8 /* LunchTypes.swift */; };
+		44D2F9052EA561980005CFD8 /* DistrictStructureHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44D2F9042EA561980005CFD8 /* DistrictStructureHelper.swift */; };
+		44EAE7732E5A4B77008AD96E /* RoleManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44EAE7712E5A4B77008AD96E /* RoleManager.swift */; };
+		44EAE7852E5B3B1E008AD96E /* il_lyons_204.json in Resources */ = {isa = PBXBuildFile; fileRef = 44EAE7812E5B3B1E008AD96E /* il_lyons_204.json */; };
+		44EAE7862E5B3B1E008AD96E /* il_westchicago_94.json in Resources */ = {isa = PBXBuildFile; fileRef = 44EAE7832E5B3B1E008AD96E /* il_westchicago_94.json */; };
+		44EAE7872E5B3B1E008AD96E /* il_glenbard_87.json in Resources */ = {isa = PBXBuildFile; fileRef = 44EAE7802E5B3B1E008AD96E /* il_glenbard_87.json */; };
+		44EAE7882E5B3B1E008AD96E /* il_stcharles_303.json in Resources */ = {isa = PBXBuildFile; fileRef = 44EAE7822E5B3B1E008AD96E /* il_stcharles_303.json */; };
+		44EAE7892E5B3B1E008AD96E /* ks_springhill_230.json in Resources */ = {isa = PBXBuildFile; fileRef = 44EAE7842E5B3B1E008AD96E /* ks_springhill_230.json */; };
+		44EAE79F2E5E6C14008AD96E /* TimezoneManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44EAE79E2E5E6C14008AD96E /* TimezoneManager.swift */; };
+		44EAE7E02E60D65F008AD96E /* TimeZoneSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44EAE7DF2E60D65F008AD96E /* TimeZoneSettings.swift */; };
+		44EAE7F02E6FA145008AD96E /* DistrictDataModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44EAE7EF2E6FA145008AD96E /* DistrictDataModels.swift */; };
+		44EAE7F22E6FA642008AD96E /* ScheduleService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44EAE7F12E6FA642008AD96E /* ScheduleService.swift */; };
+		44EAE7F42E6FB4F4008AD96E /* DisplayPeriod.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44EAE7F32E6FB4F4008AD96E /* DisplayPeriod.swift */; };
+		44EAE7F62E6FB616008AD96E /* CalendarDataModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44EAE7F52E6FB616008AD96E /* CalendarDataModels.swift */; };
+		44EAE7F82E6FB8C4008AD96E /* SimplePeriod.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44EAE7F72E6FB8C4008AD96E /* SimplePeriod.swift */; };
+		44EAE7FA2E6FBF95008AD96E /* SchoolDataService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44EAE7F92E6FBF95008AD96E /* SchoolDataService.swift */; };
+		44EAE7FD2E6FC0C6008AD96E /* ConsolidatedScheduleManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44EAE7FC2E6FC0C5008AD96E /* ConsolidatedScheduleManager.swift */; };
+		44EAE7FE2E6FC0C6008AD96E /* BellScheduleTimeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44EAE7FB2E6FC0C5008AD96E /* BellScheduleTimeManager.swift */; };
+		44EAE8002E6FC1BC008AD96E /* TimeUtilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44EAE7FF2E6FC1BC008AD96E /* TimeUtilities.swift */; };
+		44EAE8082E70B8C9008AD96E /* SimplePeriodExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44EAE8072E70B8C9008AD96E /* SimplePeriodExtension.swift */; };
+		44EAE80A2E70B93F008AD96E /* OptimizedCalendarService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44EAE8092E70B93F008AD96E /* OptimizedCalendarService.swift */; };
+		44EAE80E2E70C70A008AD96E /* LunchSelectionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44EAE80D2E70C70A008AD96E /* LunchSelectionManager.swift */; };
+		44EAE8102E74CBF5008AD96E /* SchoolSortingUtility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44EAE80F2E74CBF5008AD96E /* SchoolSortingUtility.swift */; };
+		44EAE8162E788D31008AD96E /* districts_index.json in Resources */ = {isa = PBXBuildFile; fileRef = 44EAE8152E788D31008AD96E /* districts_index.json */; };
+		44EAE8182E78922B008AD96E /* CalendarValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44EAE8172E78922B008AD96E /* CalendarValidator.swift */; };
+		44EAE81A2E78E540008AD96E /* ScheduleResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44EAE8192E78E540008AD96E /* ScheduleResolver.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		44A3BEE02E460EB200B87AC7 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		441F1B362E8C690E00E4E580 /* AppCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCoordinator.swift; sourceTree = "<group>"; };
+		4444FD642E4EDAB50014304C /* PhoneConnectivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneConnectivityManager.swift; sourceTree = "<group>"; };
+		4444FD7C2E4EDB640014304C /* SchoolDataModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchoolDataModels.swift; sourceTree = "<group>"; };
+		4444FD8A2E5059BD0014304C /* DataImporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataImporter.swift; sourceTree = "<group>"; };
+		4444FD982E5247FE0014304C /* calendar_il_glenbard_87_2025_2026.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = calendar_il_glenbard_87_2025_2026.json; sourceTree = "<group>"; };
+		4444FD992E5247FE0014304C /* calendar_il_lyons_204_2025_2026.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = calendar_il_lyons_204_2025_2026.json; sourceTree = "<group>"; };
+		4444FDB02E539D950014304C /* calendar_il_stcharles_303_2025_2026.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = calendar_il_stcharles_303_2025_2026.json; sourceTree = "<group>"; };
+		4444FDC22E53DCF80014304C /* JSONValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONValidator.swift; sourceTree = "<group>"; };
+		447522112E578EF9006C037F /* districts_version_manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = districts_version_manifest.json; sourceTree = "<group>"; };
+		447D6AE52E7B8D9D004C8142 /* PeriodAssignmentModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeriodAssignmentModels.swift; sourceTree = "<group>"; };
+		447D6AE72E7BD4CD004C8142 /* UserPeriodModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserPeriodModel.swift; sourceTree = "<group>"; };
+		447D6AE92E7BD4D8004C8142 /* PeriodAssignmentManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeriodAssignmentManager.swift; sourceTree = "<group>"; };
+		447D6AED2E7C9800004C8142 /* UserProfileService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfileService.swift; sourceTree = "<group>"; };
+		448DAF212E99B06A00C2CABB /* SchoolDataService+PrimarySchedule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SchoolDataService+PrimarySchedule.swift"; sourceTree = "<group>"; };
+		448DAF252E9B0D2900C2CABB /* SetupDashboardLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupDashboardLogger.swift; sourceTree = "<group>"; };
+		448DAF332E9B64DD00C2CABB /* LunchEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LunchEngine.swift; sourceTree = "<group>"; };
+		448DAF372E9B651400C2CABB /* SimpleLunchEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimpleLunchEngine.swift; sourceTree = "<group>"; };
+		448DAF392E9B653D00C2CABB /* BookendLunchEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookendLunchEngine.swift; sourceTree = "<group>"; };
+		448DAF3B2E9B655400C2CABB /* CompressionLunchEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompressionLunchEngine.swift; sourceTree = "<group>"; };
+		448DAF3D2E9B657400C2CABB /* StaggeredLunchEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StaggeredLunchEngine.swift; sourceTree = "<group>"; };
+		448DAF3F2E9C60D800C2CABB /* SelectionProgressLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionProgressLogger.swift; sourceTree = "<group>"; };
+		448DAF5B2E9FCE0900C2CABB /* SetupFlowCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupFlowCoordinator.swift; sourceTree = "<group>"; };
+		448F026B2E81B85D00A50D2C /* DistrictStructure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DistrictStructure.swift; sourceTree = "<group>"; };
+		44A352762E542CC500AA5F35 /* calendar_ks_springhill_230_2025_2026.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = calendar_ks_springhill_230_2025_2026.json; sourceTree = "<group>"; };
+		44A3527F2E543C8A00AA5F35 /* calendar_il_westchicago_94_2025_2026.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = calendar_il_westchicago_94_2025_2026.json; sourceTree = "<group>"; };
+		44A352882E552B8300AA5F35 /* NotificationExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationExtensions.swift; sourceTree = "<group>"; };
+		44A3BEC32E460EAF00B87AC7 /* TeacherFeaturesiPhone.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TeacherFeaturesiPhone.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		44A3BEE52E4E3DA800B87AC7 /* WatchConnectivity.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WatchConnectivity.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/WatchConnectivity.framework; sourceTree = DEVELOPER_DIR; };
+		44A3BEE72E4E3DCD00B87AC7 /* WatchConnectivity.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WatchConnectivity.framework; path = Platforms/WatchOS.platform/Developer/SDKs/WatchOS26.0.sdk/System/Library/Frameworks/WatchConnectivity.framework; sourceTree = DEVELOPER_DIR; };
+		44A3BEEA2E4E3EEB00B87AC7 /* BellScheduleModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BellScheduleModels.swift; sourceTree = "<group>"; };
+		44A3BEFE2E4E869800B87AC7 /* DateExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateExtensions.swift; sourceTree = "<group>"; };
+		44D2F8FA2EA15CCE0005CFD8 /* UserProfileDataModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfileDataModel.swift; sourceTree = "<group>"; };
+		44D2F8FC2EA15D160005CFD8 /* PeriodAssignmentAccessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeriodAssignmentAccessor.swift; sourceTree = "<group>"; };
+		44D2F9002EA2E2C20005CFD8 /* LunchTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LunchTypes.swift; sourceTree = "<group>"; };
+		44D2F9042EA561980005CFD8 /* DistrictStructureHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DistrictStructureHelper.swift; sourceTree = "<group>"; };
+		44EAE7712E5A4B77008AD96E /* RoleManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoleManager.swift; sourceTree = "<group>"; };
+		44EAE7802E5B3B1E008AD96E /* il_glenbard_87.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = il_glenbard_87.json; sourceTree = "<group>"; };
+		44EAE7812E5B3B1E008AD96E /* il_lyons_204.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = il_lyons_204.json; sourceTree = "<group>"; };
+		44EAE7822E5B3B1E008AD96E /* il_stcharles_303.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = il_stcharles_303.json; sourceTree = "<group>"; };
+		44EAE7832E5B3B1E008AD96E /* il_westchicago_94.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = il_westchicago_94.json; sourceTree = "<group>"; };
+		44EAE7842E5B3B1E008AD96E /* ks_springhill_230.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = ks_springhill_230.json; sourceTree = "<group>"; };
+		44EAE79E2E5E6C14008AD96E /* TimezoneManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimezoneManager.swift; sourceTree = "<group>"; };
+		44EAE7DF2E60D65F008AD96E /* TimeZoneSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeZoneSettings.swift; sourceTree = "<group>"; };
+		44EAE7EF2E6FA145008AD96E /* DistrictDataModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DistrictDataModels.swift; sourceTree = "<group>"; };
+		44EAE7F12E6FA642008AD96E /* ScheduleService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleService.swift; sourceTree = "<group>"; };
+		44EAE7F32E6FB4F4008AD96E /* DisplayPeriod.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayPeriod.swift; sourceTree = "<group>"; };
+		44EAE7F52E6FB616008AD96E /* CalendarDataModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarDataModels.swift; sourceTree = "<group>"; };
+		44EAE7F72E6FB8C4008AD96E /* SimplePeriod.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimplePeriod.swift; sourceTree = "<group>"; };
+		44EAE7F92E6FBF95008AD96E /* SchoolDataService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchoolDataService.swift; sourceTree = "<group>"; };
+		44EAE7FB2E6FC0C5008AD96E /* BellScheduleTimeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BellScheduleTimeManager.swift; sourceTree = "<group>"; };
+		44EAE7FC2E6FC0C5008AD96E /* ConsolidatedScheduleManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsolidatedScheduleManager.swift; sourceTree = "<group>"; };
+		44EAE7FF2E6FC1BC008AD96E /* TimeUtilities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeUtilities.swift; sourceTree = "<group>"; };
+		44EAE8072E70B8C9008AD96E /* SimplePeriodExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimplePeriodExtension.swift; sourceTree = "<group>"; };
+		44EAE8092E70B93F008AD96E /* OptimizedCalendarService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OptimizedCalendarService.swift; sourceTree = "<group>"; };
+		44EAE80B2E70C2B9008AD96E /* WaveSplitLunchEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveSplitLunchEngine.swift; sourceTree = "<group>"; };
+		44EAE80D2E70C70A008AD96E /* LunchSelectionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LunchSelectionManager.swift; sourceTree = "<group>"; };
+		44EAE80F2E74CBF5008AD96E /* SchoolSortingUtility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchoolSortingUtility.swift; sourceTree = "<group>"; };
+		44EAE8152E788D31008AD96E /* districts_index.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = districts_index.json; sourceTree = "<group>"; };
+		44EAE8172E78922B008AD96E /* CalendarValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarValidator.swift; sourceTree = "<group>"; };
+		44EAE8192E78E540008AD96E /* ScheduleResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleResolver.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		44A3BEC52E460EAF00B87AC7 /* iPhoneCompanionApp */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = iPhoneCompanionApp;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		44A3BEC02E460EAF00B87AC7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				44A3BEE62E4E3DA900B87AC7 /* WatchConnectivity.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		4444FD782E4EDAD90014304C /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				44D2F9002EA2E2C20005CFD8 /* LunchTypes.swift */,
+				44D2F8FA2EA15CCE0005CFD8 /* UserProfileDataModel.swift */,
+				448F026B2E81B85D00A50D2C /* DistrictStructure.swift */,
+				447D6AE72E7BD4CD004C8142 /* UserPeriodModel.swift */,
+				447D6AE52E7B8D9D004C8142 /* PeriodAssignmentModels.swift */,
+				44EAE7F52E6FB616008AD96E /* CalendarDataModels.swift */,
+				44EAE7F32E6FB4F4008AD96E /* DisplayPeriod.swift */,
+				44EAE7EF2E6FA145008AD96E /* DistrictDataModels.swift */,
+				4444FD7C2E4EDB640014304C /* SchoolDataModels.swift */,
+				44A3BEEA2E4E3EEB00B87AC7 /* BellScheduleModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		4444FD792E4EDAE10014304C /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				44D2F9042EA561980005CFD8 /* DistrictStructureHelper.swift */,
+				44D2F8FC2EA15D160005CFD8 /* PeriodAssignmentAccessor.swift */,
+				448DAF5B2E9FCE0900C2CABB /* SetupFlowCoordinator.swift */,
+				448DAF3F2E9C60D800C2CABB /* SelectionProgressLogger.swift */,
+				448DAF3D2E9B657400C2CABB /* StaggeredLunchEngine.swift */,
+				448DAF3B2E9B655400C2CABB /* CompressionLunchEngine.swift */,
+				448DAF392E9B653D00C2CABB /* BookendLunchEngine.swift */,
+				448DAF372E9B651400C2CABB /* SimpleLunchEngine.swift */,
+				448DAF332E9B64DD00C2CABB /* LunchEngine.swift */,
+				448DAF252E9B0D2900C2CABB /* SetupDashboardLogger.swift */,
+				448DAF212E99B06A00C2CABB /* SchoolDataService+PrimarySchedule.swift */,
+				441F1B362E8C690E00E4E580 /* AppCoordinator.swift */,
+				447D6AED2E7C9800004C8142 /* UserProfileService.swift */,
+				447D6AE92E7BD4D8004C8142 /* PeriodAssignmentManager.swift */,
+				44EAE8192E78E540008AD96E /* ScheduleResolver.swift */,
+				44EAE8172E78922B008AD96E /* CalendarValidator.swift */,
+				44EAE80D2E70C70A008AD96E /* LunchSelectionManager.swift */,
+				44EAE80B2E70C2B9008AD96E /* WaveSplitLunchEngine.swift */,
+				44EAE8092E70B93F008AD96E /* OptimizedCalendarService.swift */,
+				44EAE7FB2E6FC0C5008AD96E /* BellScheduleTimeManager.swift */,
+				44EAE7FC2E6FC0C5008AD96E /* ConsolidatedScheduleManager.swift */,
+				44EAE7F92E6FBF95008AD96E /* SchoolDataService.swift */,
+				44EAE7F72E6FB8C4008AD96E /* SimplePeriod.swift */,
+				44EAE7F12E6FA642008AD96E /* ScheduleService.swift */,
+				44EAE7DF2E60D65F008AD96E /* TimeZoneSettings.swift */,
+				44EAE79E2E5E6C14008AD96E /* TimezoneManager.swift */,
+				44EAE7712E5A4B77008AD96E /* RoleManager.swift */,
+				4444FDC22E53DCF80014304C /* JSONValidator.swift */,
+				4444FD8A2E5059BD0014304C /* DataImporter.swift */,
+				4444FD642E4EDAB50014304C /* PhoneConnectivityManager.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		4444FD7B2E4EDAFB0014304C /* Utilities */ = {
+			isa = PBXGroup;
+			children = (
+				44EAE80F2E74CBF5008AD96E /* SchoolSortingUtility.swift */,
+				44EAE8072E70B8C9008AD96E /* SimplePeriodExtension.swift */,
+				44EAE7FF2E6FC1BC008AD96E /* TimeUtilities.swift */,
+				44A352882E552B8300AA5F35 /* NotificationExtensions.swift */,
+				44A3BEFE2E4E869800B87AC7 /* DateExtensions.swift */,
+			);
+			path = Utilities;
+			sourceTree = "<group>";
+		};
+		4444FD832E5057FF0014304C /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				44EAE8152E788D31008AD96E /* districts_index.json */,
+				4444FD972E5246C70014304C /* Calendars */,
+				4444FD962E5246AA0014304C /* SchoolData */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		4444FD962E5246AA0014304C /* SchoolData */ = {
+			isa = PBXGroup;
+			children = (
+				44EAE7802E5B3B1E008AD96E /* il_glenbard_87.json */,
+				44EAE7812E5B3B1E008AD96E /* il_lyons_204.json */,
+				44EAE7822E5B3B1E008AD96E /* il_stcharles_303.json */,
+				44EAE7832E5B3B1E008AD96E /* il_westchicago_94.json */,
+				44EAE7842E5B3B1E008AD96E /* ks_springhill_230.json */,
+				447522112E578EF9006C037F /* districts_version_manifest.json */,
+			);
+			path = SchoolData;
+			sourceTree = "<group>";
+		};
+		4444FD972E5246C70014304C /* Calendars */ = {
+			isa = PBXGroup;
+			children = (
+				44A3527F2E543C8A00AA5F35 /* calendar_il_westchicago_94_2025_2026.json */,
+				44A352762E542CC500AA5F35 /* calendar_ks_springhill_230_2025_2026.json */,
+				4444FDB02E539D950014304C /* calendar_il_stcharles_303_2025_2026.json */,
+				4444FD982E5247FE0014304C /* calendar_il_glenbard_87_2025_2026.json */,
+				4444FD992E5247FE0014304C /* calendar_il_lyons_204_2025_2026.json */,
+			);
+			path = Calendars;
+			sourceTree = "<group>";
+		};
+		44A3BEBA2E460EAF00B87AC7 = {
+			isa = PBXGroup;
+			children = (
+				4444FD832E5057FF0014304C /* Resources */,
+				4444FD7B2E4EDAFB0014304C /* Utilities */,
+				4444FD792E4EDAE10014304C /* Services */,
+				4444FD782E4EDAD90014304C /* Models */,
+				44A3BEE92E4E3E6000B87AC7 /* Shared */,
+				44A3BEC52E460EAF00B87AC7 /* iPhoneCompanionApp */,
+				44A3BEE42E4E3DA800B87AC7 /* Frameworks */,
+				44A3BEC42E460EAF00B87AC7 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		44A3BEC42E460EAF00B87AC7 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				44A3BEC32E460EAF00B87AC7 /* TeacherFeaturesiPhone.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		44A3BEE42E4E3DA800B87AC7 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				44A3BEE72E4E3DCD00B87AC7 /* WatchConnectivity.framework */,
+				44A3BEE52E4E3DA800B87AC7 /* WatchConnectivity.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		44A3BEE92E4E3E6000B87AC7 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		44A3BEC22E460EAF00B87AC7 /* TeacherFeaturesiPhone */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 44A3BEE12E460EB200B87AC7 /* Build configuration list for PBXNativeTarget "TeacherFeaturesiPhone" */;
+			buildPhases = (
+				44A3BEBF2E460EAF00B87AC7 /* Sources */,
+				44A3BEC02E460EAF00B87AC7 /* Frameworks */,
+				44A3BEC12E460EAF00B87AC7 /* Resources */,
+				44A3BEE02E460EB200B87AC7 /* Embed Watch Content */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				44A3BEC52E460EAF00B87AC7 /* iPhoneCompanionApp */,
+			);
+			name = TeacherFeaturesiPhone;
+			packageProductDependencies = (
+			);
+			productName = TFGlenbardWatch;
+			productReference = 44A3BEC32E460EAF00B87AC7 /* TeacherFeaturesiPhone.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		44A3BEBB2E460EAF00B87AC7 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					44A3BEC22E460EAF00B87AC7 = {
+						CreatedOnToolsVersion = 26.0;
+					};
+				};
+			};
+			buildConfigurationList = 44A3BEBE2E460EAF00B87AC7 /* Build configuration list for PBXProject "TeacherFeatures" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 44A3BEBA2E460EAF00B87AC7;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 44A3BEC42E460EAF00B87AC7 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				44A3BEC22E460EAF00B87AC7 /* TeacherFeaturesiPhone */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		44A3BEC12E460EAF00B87AC7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				44EAE8162E788D31008AD96E /* districts_index.json in Resources */,
+				44A352772E542CC500AA5F35 /* calendar_ks_springhill_230_2025_2026.json in Resources */,
+				44A352802E543C8A00AA5F35 /* calendar_il_westchicago_94_2025_2026.json in Resources */,
+				447522122E578EF9006C037F /* districts_version_manifest.json in Resources */,
+				4444FDB12E539D950014304C /* calendar_il_stcharles_303_2025_2026.json in Resources */,
+				4444FD9A2E5247FE0014304C /* calendar_il_lyons_204_2025_2026.json in Resources */,
+				4444FD9B2E5247FE0014304C /* calendar_il_glenbard_87_2025_2026.json in Resources */,
+				44EAE7852E5B3B1E008AD96E /* il_lyons_204.json in Resources */,
+				44EAE7862E5B3B1E008AD96E /* il_westchicago_94.json in Resources */,
+				44EAE7872E5B3B1E008AD96E /* il_glenbard_87.json in Resources */,
+				44EAE7882E5B3B1E008AD96E /* il_stcharles_303.json in Resources */,
+				44EAE7892E5B3B1E008AD96E /* ks_springhill_230.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		44A3BEBF2E460EAF00B87AC7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				44EAE81A2E78E540008AD96E /* ScheduleResolver.swift in Sources */,
+				4444FD8B2E5059BD0014304C /* DataImporter.swift in Sources */,
+				448DAF262E9B0D2900C2CABB /* SetupDashboardLogger.swift in Sources */,
+				44A3528A2E552B8300AA5F35 /* NotificationExtensions.swift in Sources */,
+				44D2F9012EA2E2C20005CFD8 /* LunchTypes.swift in Sources */,
+				44EAE8182E78922B008AD96E /* CalendarValidator.swift in Sources */,
+				44D2F8FD2EA15D160005CFD8 /* PeriodAssignmentAccessor.swift in Sources */,
+				44A3BEFF2E4E86A500B87AC7 /* DateExtensions.swift in Sources */,
+				448DAF222E99B06A00C2CABB /* SchoolDataService+PrimarySchedule.swift in Sources */,
+				44EAE7FA2E6FBF95008AD96E /* SchoolDataService.swift in Sources */,
+				44EAE8082E70B8C9008AD96E /* SimplePeriodExtension.swift in Sources */,
+				44EAE7F02E6FA145008AD96E /* DistrictDataModels.swift in Sources */,
+				44EAE8002E6FC1BC008AD96E /* TimeUtilities.swift in Sources */,
+				44D2F9052EA561980005CFD8 /* DistrictStructureHelper.swift in Sources */,
+				44EAE7732E5A4B77008AD96E /* RoleManager.swift in Sources */,
+				44EAE79F2E5E6C14008AD96E /* TimezoneManager.swift in Sources */,
+				44A3BEEC2E4E3EEC00B87AC7 /* BellScheduleModels.swift in Sources */,
+				44EAE7F22E6FA642008AD96E /* ScheduleService.swift in Sources */,
+				448DAF5C2E9FCE0900C2CABB /* SetupFlowCoordinator.swift in Sources */,
+				44EAE7FD2E6FC0C6008AD96E /* ConsolidatedScheduleManager.swift in Sources */,
+				448DAF402E9C60D800C2CABB /* SelectionProgressLogger.swift in Sources */,
+				44EAE80A2E70B93F008AD96E /* OptimizedCalendarService.swift in Sources */,
+				44EAE8102E74CBF5008AD96E /* SchoolSortingUtility.swift in Sources */,
+				44EAE7FE2E6FC0C6008AD96E /* BellScheduleTimeManager.swift in Sources */,
+				448F026C2E81B85D00A50D2C /* DistrictStructure.swift in Sources */,
+				4444FDC32E53DCF80014304C /* JSONValidator.swift in Sources */,
+				447D6AE82E7BD4CD004C8142 /* UserPeriodModel.swift in Sources */,
+				447D6AEA2E7BD4D8004C8142 /* PeriodAssignmentManager.swift in Sources */,
+				4444FD7D2E4EDB640014304C /* SchoolDataModels.swift in Sources */,
+				4444FD682E4EDAB50014304C /* PhoneConnectivityManager.swift in Sources */,
+				44EAE7F42E6FB4F4008AD96E /* DisplayPeriod.swift in Sources */,
+				447D6AE62E7B8D9E004C8142 /* PeriodAssignmentModels.swift in Sources */,
+				44EAE7E02E60D65F008AD96E /* TimeZoneSettings.swift in Sources */,
+				447D6AEE2E7C9800004C8142 /* UserProfileService.swift in Sources */,
+				44D2F8FB2EA15CCE0005CFD8 /* UserProfileDataModel.swift in Sources */,
+				44EAE7F82E6FB8C4008AD96E /* SimplePeriod.swift in Sources */,
+				441F1B372E8C690E00E4E580 /* AppCoordinator.swift in Sources */,
+				44EAE80E2E70C70A008AD96E /* LunchSelectionManager.swift in Sources */,
+				44EAE7F62E6FB616008AD96E /* CalendarDataModels.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		44A3BEDB2E460EB200B87AC7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 38K84TDXWA;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		44A3BEDC2E460EB200B87AC7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 38K84TDXWA;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		44A3BEE22E460EB200B87AC7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = iPhoneCompanionApp/TFGlenbardWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 38K84TDXWA;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Teacher Features";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.LydianDominant.TeacherFeatures;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		44A3BEE32E460EB200B87AC7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = iPhoneCompanionApp/TFGlenbardWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 38K84TDXWA;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Teacher Features";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.LydianDominant.TeacherFeatures;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		44A3BEBE2E460EAF00B87AC7 /* Build configuration list for PBXProject "TeacherFeatures" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				44A3BEDB2E460EB200B87AC7 /* Debug */,
+				44A3BEDC2E460EB200B87AC7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		44A3BEE12E460EB200B87AC7 /* Build configuration list for PBXNativeTarget "TeacherFeaturesiPhone" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				44A3BEE22E460EB200B87AC7 /* Debug */,
+				44A3BEE32E460EB200B87AC7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 44A3BEBB2E460EAF00B87AC7 /* Project object */;
+}

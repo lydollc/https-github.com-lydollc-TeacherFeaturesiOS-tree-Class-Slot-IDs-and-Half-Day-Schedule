@@ -1,0 +1,186 @@
+{
+    "version": "5.0.0",
+    "lastUpdated": "2025-01-27",
+    "districtId": "il_glenbard_87",
+    "districtName": "Glenbard Township High School District 87",
+    "shortDistrictName": "Glenbard 87",
+    "state": "IL",
+    "timezone": "America/Chicago",
+    
+    "lunchConfiguration": {
+        "engine": "waveSplit",
+        "affectedPeriods": ["4", "5", "6"],
+        "lunchOptions": {
+            "4": "Period 4 Lunch",
+            "5": "Period 5 Lunch",
+            "6": "Period 6 Lunch"
+        },
+        "scheduleSpecific": {
+            "wednesday": {
+                "affectedPeriods": ["7"],
+                "lunchOptions": {
+                    "7A": "Period 7A Lunch",
+                    "7B": "Period 7B Lunch",
+                    "7C": "Period 7C Lunch"
+                },
+                "waves": {
+                    "lunch7A": [
+                        ["lunch", ["7A"]],
+                        ["class", ["7"], "Period 7 (Part 2)", "7-2"]
+                    ],
+                    "lunch7B": [
+                        ["class", ["7"], "Period 7 (Part 1)", "7-1"],
+                        ["lunch", ["7B"]],
+                        ["class", ["7"], "Period 7 (Part 2)", "7-2"]
+                    ],
+                    "lunch7C": [
+                        ["class", ["7"], "Period 7 (Part 1)", "7-1"],
+                        ["lunch", ["7C"]]
+                    ]
+                }
+            },
+            "thursday": {
+                "affectedPeriods": ["8"],
+                "lunchOptions": {
+                    "8A": "Period 8A Lunch",
+                    "8B": "Period 8B Lunch",
+                    "8C": "Period 8C Lunch"
+                },
+                "waves": {
+                    "lunch8A": [
+                        ["lunch", ["8A"]],
+                        ["class", ["8"], "Period 8 (Part 2)", "8-2"]
+                    ],
+                    "lunch8B": [
+                        ["class", ["8"], "Period 8 (Part 1)", "8-1"],
+                        ["lunch", ["8B"]],
+                        ["class", ["8"], "Period 8 (Part 2)", "8-2"]
+                    ],
+                    "lunch8C": [
+                        ["class", ["8"], "Period 8 (Part 1)", "8-1"],
+                        ["lunch", ["8C"]]
+                    ]
+                }
+            }
+        },
+        "waves": {
+            "lunch4": [
+                ["lunch", ["4"]],
+                ["class", ["5"], "Period 5"],
+                ["class", ["6"], "Period 6"]
+            ],
+            "lunch5": [
+                ["class", ["4"], "Period 4"],
+                ["lunch", ["5"]],
+                ["class", ["6"], "Period 6"]
+            ],
+            "lunch6": [
+                ["class", ["4"], "Period 4"],
+                ["class", ["5"], "Period 5"],
+                ["lunch", ["6"]]
+            ]
+        }
+    },
+    
+    "schools": {
+        "high": [
+            {
+                "id": "north",
+                "name": "Glenbard North High School",
+                "displayName": "Glenbard North",
+                "abbreviation": "GNHS",
+                "address": "990 Kuhn Rd, Carol Stream, IL 60188",
+                "phone": "(630) 653-7000"
+            },
+            {
+                "id": "south",
+                "name": "Glenbard South High School",
+                "displayName": "Glenbard South",
+                "abbreviation": "GSHS",
+                "address": "23W200 Butterfield Rd, Glen Ellyn, IL 60137",
+                "phone": "(630) 652-3000"
+            },
+            {
+                "id": "east",
+                "name": "Glenbard East High School",
+                "displayName": "Glenbard East",
+                "abbreviation": "GEHS",
+                "address": "1014 S Main St, Lombard, IL 60148",
+                "phone": "(630) 652-3000"
+            },
+            {
+                "id": "west",
+                "name": "Glenbard West High School",
+                "displayName": "Glenbard West",
+                "abbreviation": "GWHS",
+                "address": "670 Crescent Blvd, Glen Ellyn, IL 60137",
+                "phone": "(630) 469-8600"
+            }
+        ],
+        "middle": [],
+        "elementary": []
+    },
+    
+    "bellSchedules": {
+        "high": {
+            "monday_friday": {
+                "name": "Regular Schedule (Mondays & Fridays)",
+                "isPrimary": true,
+                "lunchGroupId": "standard",
+                "order": 1,
+                "periods": [
+                    ["1", "Period 1", "08:00", "08:43"],
+                    ["2", "Period 2", "08:48", "09:31"],
+                    ["advisory", "Advisory", "09:34", "10:14"],
+                    ["3", "Period 3", "10:17", "11:00"],
+                    ["4", "Period 4", "11:05", "11:48", {"lunch": true}],
+                    ["5", "Period 5", "11:53", "12:36", {"lunch": true}],
+                    ["6", "Period 6", "12:41", "13:24", {"lunch": true}],
+                    ["7", "Period 7", "13:29", "14:12"],
+                    ["8", "Period 8", "14:17", "15:00"]
+                ]
+            },
+            "tuesday": {
+                "name": "PLC Schedule (Tuesdays)",
+                "isPrimary": false,
+                "lunchGroupId": "standard",
+                "order": 2,
+                "periods": [
+                    ["1", "Period 1", "08:00", "08:43"],
+                    ["2", "Period 2", "08:48", "09:31"],
+                    ["3", "Period 3", "09:36", "10:19"],
+                    ["4", "Period 4", "10:24", "11:07", {"lunch": true}],
+                    ["5", "Period 5", "11:12", "11:55", {"lunch": true}],
+                    ["6", "Period 6", "12:00", "12:43", {"lunch": true}],
+                    ["7", "Period 7", "12:48", "13:31"],
+                    ["8", "Period 8", "13:36", "14:19"],
+                    ["plc", "PLC", "14:23", "15:05"]
+                ]
+            },
+            "wednesday": {
+                "name": "Odd Block Schedule (Wednesdays)",
+                "isPrimary": false,
+                "lunchGroupId": "odd_block",
+                "order": 3,
+                "periods": [
+                    ["1", "Period 1", "08:00", "09:30"],
+                    ["3", "Period 3", "09:35", "11:05"],
+                    ["7", "Period 7", "11:10", "13:25", {"lunch": true}],
+                    ["5", "Period 5", "13:30", "15:00"]
+                ]
+            },
+            "thursday": {
+                "name": "Even Block Schedule (Thursdays)",
+                "isPrimary": false,
+                "lunchGroupId": "even_block",
+                "order": 4,
+                "periods": [
+                    ["4", "Period 4", "08:00", "09:30"],
+                    ["2", "Period 2", "09:35", "11:05"],
+                    ["8", "Period 8", "11:10", "13:25", {"lunch": true}],
+                    ["6", "Period 6", "13:30", "15:00"]
+                ]
+            }
+        }
+    },
+}

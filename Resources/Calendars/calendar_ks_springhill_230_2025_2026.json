@@ -1,0 +1,148 @@
+{
+  "version": "3.0.0",
+  "districtId": "ks_springhill_230",
+  "schoolYear": "2025-2026",
+  "firstDay": "2025-08-13",
+  "lastDay": "2026-05-21",
+  
+  "globalRules": {
+    "defaults": {
+      "weekdays": 1,
+      "weekends": 0
+    },
+    "scheduleMap": {
+      "0": null
+    }
+  },
+  
+  "globalExceptions": [
+    ["2025-09-01", 0, "Labor Day"],
+    ["2025-11-26:2025-11-28", 0, "Thanksgiving Break"],
+    ["2025-12-22:2026-01-01", 0, "Winter Break"],
+    ["2026-01-19", 0, "Martin Luther King Jr. Day"],
+    ["2026-02-16", 0, "Presidents' Day"],
+    ["2026-03-16:2026-03-20", 0, "Spring Break"],
+    ["2026-05-25", 0, "Memorial Day"]
+  ],
+  
+  "levelRules": {
+    "high": {
+      "recurring": {
+        "2": 1,
+        "3": 2,
+        "4": 3,
+        "5": 2,
+        "6": 1
+      },
+      "scheduleMap": {
+        "0": null,
+        "1": "high.monday_friday",
+        "2": "high.tuesday_thursday", 
+        "3": "high.wednesday",
+        "4": "high.earlyRelease",
+        "5": "high.testing"
+      },
+      "exceptions": [
+        ["2025-08-01", 3, "New Teachers on Duty"],
+        ["2025-08-07:2025-08-08", 3, "Professional Development (No Classes)"],
+        ["2025-08-11:2025-08-12", 3, "Professional Development (No Classes)"],
+        ["2025-08-14", 1, "First Day of Classes (10-12)"],
+        ["2025-09-02", 3, "Professional Development (No Classes)"],
+        ["2025-10-15", 4, "Two-Hour Early Dismissal & Parent-Teacher Conferences"],
+        ["2025-10-15", 1, "End of 1st Quarter"],
+        ["2025-10-16", 3, "Professional Development & Conferences (No Classes)"],
+        ["2025-10-17", 3, "Certified Off Duty (No Classes)"],
+        ["2025-11-24:2025-11-25", 3, "Professional Development (No Classes)"],
+        ["2025-12-19", 1, "End of 2nd Quarter"],
+        ["2026-01-02", 3, "Professional Development (No Classes)"],
+        ["2026-01-05", 1, "Classes Resume"],
+        ["2026-03-11", 4, "Two-Hour Early Dismissal & Parent-Teacher Conferences"],
+        ["2026-03-11", 1, "End of 3rd Quarter"],
+        ["2026-03-12", 3, "Professional Development & Conferences (No Classes)"],
+        ["2026-03-13", 3, "Certified Off Duty (No Classes)"],
+        ["2026-03-23", 1, "Classes Resume"],
+        ["2026-04-03", 3, "Professional Development (No Classes)"],
+        ["2026-05-21", 1, "Last Day for Students & End of 4th Quarter"],
+        ["2026-05-22", 3, "Professional Development (No Classes)"]
+      ]
+    },
+    "middle": {
+      "recurring": {
+        "2": 1,
+        "3": 1,
+        "4": 2,
+        "5": 1,
+        "6": 1
+      },
+      "scheduleMap": {
+        "0": null,
+        "1": "middle.regular",
+        "2": "middle.plc",
+        "4": "middle.earlyRelease",
+        "5": "middle.testing"
+      },
+      "exceptions": [
+        ["2025-08-01", 3, "New Teachers on Duty"],
+        ["2025-08-07:2025-08-08", 3, "Professional Development (No Classes)"],
+        ["2025-08-11:2025-08-12", 3, "Professional Development (No Classes)"],
+        ["2025-08-13", 1, "First Day of Classes (PK-9)"],
+        ["2025-09-02", 3, "Professional Development (No Classes)"],
+        ["2025-10-15", 4, "Two-Hour Early Dismissal & Parent-Teacher Conferences"],
+        ["2025-10-15", 1, "End of 1st Quarter"],
+        ["2025-10-16", 3, "Professional Development & Conferences (No Classes)"],
+        ["2025-10-17", 3, "Certified Off Duty (No Classes)"],
+        ["2025-11-24:2025-11-25", 3, "Professional Development (No Classes)"],
+        ["2025-12-19", 1, "End of 2nd Quarter"],
+        ["2026-01-02", 3, "Professional Development (No Classes)"],
+        ["2026-01-05", 1, "Classes Resume"],
+        ["2026-03-11", 4, "Two-Hour Early Dismissal & Parent-Teacher Conferences"],
+        ["2026-03-11", 1, "End of 3rd Quarter"],
+        ["2026-03-12", 3, "Professional Development & Conferences (No Classes)"],
+        ["2026-03-13", 3, "Certified Off Duty (No Classes)"],
+        ["2026-03-23", 1, "Classes Resume"],
+        ["2026-04-03", 3, "Professional Development (No Classes)"],
+        ["2026-05-21", 1, "Last Day for Students & End of 4th Quarter"],
+        ["2026-05-22", 3, "Professional Development (No Classes)"]
+      ]
+    },
+    "elementary": {
+      "recurring": {
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "6": 1
+      },
+      "scheduleMap": {
+        "0": null,
+        "1": "elementary.regular",
+        "4": "elementary.earlyRelease",
+        "5": "elementary.testing"
+      },
+      "exceptions": [
+        ["2025-08-01", 3, "New Teachers on Duty"],
+        ["2025-08-07:2025-08-08", 3, "Professional Development (No Classes)"],
+        ["2025-08-11:2025-08-12", 3, "Professional Development (No Classes)"],
+        ["2025-08-13", 1, "First Day of Classes (PK-9)"],
+        ["2025-09-02", 3, "Professional Development (No Classes)"],
+        ["2025-10-15", 4, "Two-Hour Early Dismissal & Parent-Teacher Conferences"],
+        ["2025-10-15", 1, "End of 1st Quarter"],
+        ["2025-10-16", 3, "Professional Development & Conferences (No Classes)"],
+        ["2025-10-17", 3, "Certified Off Duty (No Classes)"],
+        ["2025-11-24:2025-11-25", 3, "Professional Development (No Classes)"],
+        ["2025-12-19", 1, "End of 2nd Quarter"],
+        ["2026-01-02", 3, "Professional Development (No Classes)"],
+        ["2026-01-05", 1, "Classes Resume"],
+        ["2026-03-11", 4, "Two-Hour Early Dismissal & Parent-Teacher Conferences"],
+        ["2026-03-11", 1, "End of 3rd Quarter"],
+        ["2026-03-12", 3, "Professional Development & Conferences (No Classes)"],
+        ["2026-03-13", 3, "Certified Off Duty (No Classes)"],
+        ["2026-03-23", 1, "Classes Resume"],
+        ["2026-04-03", 3, "Professional Development (No Classes)"],
+        ["2026-04-10", 3, "No Kindergarten Classes - Kindergarten Round-up"],
+        ["2026-05-21", 1, "Last Day for Students & End of 4th Quarter"],
+        ["2026-05-22", 3, "Professional Development (No Classes)"]
+      ]
+    }
+  }
+}

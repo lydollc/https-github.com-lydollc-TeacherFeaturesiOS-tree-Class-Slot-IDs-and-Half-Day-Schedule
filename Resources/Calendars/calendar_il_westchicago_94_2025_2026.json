@@ -1,0 +1,48 @@
+{
+  "version": "3.0.0",
+  "districtId": "il_westchicago_94",
+  "schoolYear": "2025-2026",
+  "firstDay": "2025-08-13",
+  "lastDay": "2026-05-21",
+  
+  "globalRules": {
+    "recurring": {
+      "2": 2,
+      "3": 1,
+      "4": 1,
+      "5": 1,
+      "6": 1
+    },
+    "scheduleMap": {
+      "0": null,
+      "1": "high.regular",
+      "2": "high.lateStart",
+      "3": "high.earlyDismissal"
+    }
+  },
+  
+  "globalExceptions": [
+    ["2025-08-13", 1, "First Day of School"],
+    ["2025-09-01", 0, "Labor Day"],
+    ["2025-10-03", 3, "Early Dismissal"],
+    ["2025-10-06", 1, "No Late Start"],
+    ["2025-10-13", 0, "Columbus Day"],
+    ["2025-10-24", 0, "No Student Attendance"],
+    ["2025-11-03", 0, "No Student Attendance"],
+    ["2025-11-26:2025-11-28", 0, "Thanksgiving Break"],
+    ["2025-12-01", 1, "No Late Start"],
+    ["2025-12-22:2026-01-04", 0, "Winter Break"],
+    ["2026-01-05", 1, "School Resumes"],
+    ["2026-01-19", 0, "Martin Luther King Jr. Day"],
+    ["2026-02-16", 0, "Presidents' Day"],
+    ["2026-02-27", 0, "No Student Attendance"],
+    ["2026-03-27", 0, "No Student Attendance"],
+    ["2026-03-30:2026-04-05", 0, "Spring Break"],
+    ["2026-04-06", 1, "School Resumes"],
+    ["2026-05-01", 3, "Early Dismissal"],
+    ["2026-05-04", 1, "No Late Start"],
+    ["2026-05-21", 1, "Last Day of School"],
+    ["2026-05-25", 0, "Memorial Day"]
+  ],
+  "levelRules": {}
+}

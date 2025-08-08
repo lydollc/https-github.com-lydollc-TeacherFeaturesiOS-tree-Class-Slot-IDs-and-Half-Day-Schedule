@@ -1,0 +1,55 @@
+{
+  "version": "3.0.0",
+  "districtId": "il_glenbard_87",
+  "schoolYear": "2025-2026",
+  "firstDay": "2025-08-14",
+  "lastDay": "2026-05-29",
+  
+  "globalRules": {
+    "defaults": {
+      "weekdays": 1,
+      "weekends": 0
+    },
+    "recurring": {
+      "2": 1,
+      "3": 2,
+      "4": 3,
+      "5": 4,
+      "6": 1
+    },
+    "scheduleMap": {
+      "0": null,
+      "1": "high.monday_friday",
+      "2": "high.tuesday", 
+      "3": "high.wednesday",
+      "4": "high.thursday"
+    }
+  },
+  
+  "globalExceptions": [
+    ["2025-08-11:2025-08-12", 3, "All Teachers' Meetings (Institute)"],
+    ["2025-08-13", 3, "Staff Contractual Day (Students NOT in Attendance)"],
+    ["2025-08-14", 1, "First Full Day of Student Attendance"],
+    ["2025-09-01", 0, "Labor Day"],
+    ["2025-10-13", 0, "Columbus/Indigenous Peoples' Day"],
+    ["2025-10-22", 1, "Parent/Teacher Conferences in the Evening"],
+    ["2025-10-23", 1, "Students Attend School - Parent/Teacher Conferences in the Evening"],
+    ["2025-10-24", 3, "Non-Attendance Day"],
+    ["2025-11-26:2025-11-28", 0, "Thanksgiving Recess"],
+    ["2025-12-19", 1, "End of First Semester"],
+    ["2025-12-22", 0, "Winter Recess Begins"],
+    ["2025-12-23:2026-01-04", 0, "Winter Recess"],
+    ["2026-01-05", 3, "Teachers' Institute"],
+    ["2026-01-06", 1, "Classes Resume - Winter Recess Ends"],
+    ["2026-01-19", 0, "Martin Luther King Day"],
+    ["2026-02-16", 0, "Presidents' Day"],
+    ["2026-02-27", 3, "Teachers' Institute"],
+    ["2026-03-30", 0, "Spring Recess Begins"],
+    ["2026-03-31:2026-04-05", 0, "Spring Recess"],
+    ["2026-04-06", 3, "Non-Attendance Day"],
+    ["2026-04-07", 1, "Classes Resume - Spring Recess Over"],
+    ["2026-05-22", 1, "Last Day for Students"],
+    ["2026-05-25", 0, "Memorial Day"]
+  ],
+  "levelRules": {}
+}

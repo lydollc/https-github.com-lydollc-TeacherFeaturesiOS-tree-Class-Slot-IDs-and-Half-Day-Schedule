@@ -1,0 +1,274 @@
+{
+    "version": "5.0.0",
+    "lastUpdated": "2025-01-27",
+    "districtId": "il_stcharles_303",
+    "districtName": "St. Charles Community Unit School District 303",
+    "shortDistrictName": "St. Charles D303",
+    "state": "IL",
+    "timezone": "America/Chicago",
+    
+    "lunchConfiguration": {
+        "high": {
+            "engine": "waveSplit",
+            "affectedPeriods": ["4", "5", "6", "7"],
+            "lunchOptions": {
+                "4": "Period 4 Lunch",
+                "5": "Period 5 Lunch",
+                "6": "Period 6 Lunch",
+                "7": "Period 7 Lunch"
+            },
+            "waves": {
+                "lunch4": [
+                    ["lunch", ["4"]],
+                    ["class", ["5"], "Period 5"],
+                    ["class", ["6"], "Period 6"],
+                    ["class", ["7"], "Period 7"]
+                ],
+                "lunch5": [
+                    ["class", ["4"], "Period 4"],
+                    ["lunch", ["5"]],
+                    ["class", ["6"], "Period 6"],
+                    ["class", ["7"], "Period 7"]
+                ],
+                "lunch6": [
+                    ["class", ["4"], "Period 4"],
+                    ["class", ["5"], "Period 5"],
+                    ["lunch", ["6"]],
+                    ["class", ["7"], "Period 7"]
+                ],
+                "lunch7": [
+                    ["class", ["4"], "Period 4"],
+                    ["class", ["5"], "Period 5"],
+                    ["class", ["6"], "Period 6"],
+                    ["lunch", ["7"]]
+                ]
+            }
+        },
+        "middle": {
+            "engine": "waveSplit",
+            "affectedPeriods": ["4", "5", "6"],
+            "lunchOptions": {
+                "4": "Lunch A",
+                "5": "Lunch B",
+                "6": "Lunch C"
+            },
+            "waves": {
+                "lunch4": [
+                    ["lunch", ["4"]],
+                    ["class", ["5"], "Period 5"],
+                    ["class", ["6"], "Period 6"]
+                ],
+                "lunch5": [
+                    ["class", ["4"], "Period 4"],
+                    ["lunch", ["5"]],
+                    ["class", ["6"], "Period 6"]
+                ],
+                "lunch6": [
+                    ["class", ["4"], "Period 4"],
+                    ["class", ["5"], "Period 5"],
+                    ["lunch", ["6"]]
+                ]
+            }
+        }
+    },
+    
+    "schools": {
+        "high": [
+            {
+                "id": "scn",
+                "name": "St. Charles North High School",
+                "displayName": "St. Charles North",
+                "abbreviation": "SCN",
+                "address": "255 Red Gate Rd, St. Charles, IL 60175",
+                "phone": "(331) 228-5900"
+            },
+            {
+                "id": "sce",
+                "name": "St. Charles East High School",
+                "displayName": "St. Charles East",
+                "abbreviation": "SCE",
+                "address": "1020 Dunham Rd, St. Charles, IL 60174",
+                "phone": "(331) 228-2000"
+            }
+        ],
+        "middle": [
+            {
+                "id": "thompson",
+                "name": "Thompson Middle School",
+                "displayName": "Thompson MS",
+                "abbreviation": "TMS",
+                "address": "806 S 17th St, St. Charles, IL 60174",
+                "phone": "(331) 228-4100"
+            },
+            {
+                "id": "wredling",
+                "name": "Wredling Middle School",
+                "displayName": "Wredling MS",
+                "abbreviation": "WMS",
+                "address": "1155 Indiana St, St. Charles, IL 60174",
+                "phone": "(331) 228-4300"
+            }
+        ],
+        "elementary": []
+    },
+    
+    "bellSchedules": {
+        "high": {
+            "regular": {
+                "name": "Daily Bell Schedule",
+                "isPrimary": true,
+                "order": 1,
+                "periods": [
+                    ["1", "Period 1", "07:15", "08:02"],
+                    ["2", "Period 2", "08:08", "08:57"],
+                    ["3", "Period 3", "09:03", "09:50"],
+                    ["4", "Period 4", "09:56", "10:43", {"lunch": true}],
+                    ["5", "Period 5", "10:49", "11:36", {"lunch": true}],
+                    ["6", "Period 6", "11:42", "12:29", {"lunch": true}],
+                    ["7", "Period 7", "12:35", "13:22", {"lunch": true}],
+                    ["8", "Period 8", "13:28", "14:15"]
+                ]
+            },
+            "earlyRelease": {
+                "name": "Early Release Schedule",
+                "isPrimary": false,
+                "order": 2,
+                "periods": [
+                    ["1", "Period 1", "07:15", "07:55"],
+                    ["2", "Period 2", "08:01", "08:41"],
+                    ["3", "Period 3", "08:47", "09:27"],
+                    ["4", "Period 4", "09:33", "10:13", {"lunch": true}],
+                    ["5", "Period 5", "10:19", "10:59", {"lunch": true}],
+                    ["6", "Period 6", "11:05", "11:45", {"lunch": true}],
+                    ["7", "Period 7", "11:51", "12:31", {"lunch": true}],
+                    ["8", "Period 8", "12:37", "13:17"]
+                ]
+            },
+            "communication": {
+                "name": "Communication Schedule",
+                "isPrimary": false,
+                "order": 3,
+                "periods": [
+                    ["1", "Period 1", "07:15", "08:00"],
+                    ["2", "Period 2", "08:06", "08:51"],
+                    ["comm", "Communication", "08:57", "09:09"],
+                    ["3", "Period 3", "09:15", "10:00"],
+                    ["4", "Period 4", "10:06", "10:51", {"lunch": true}],
+                    ["5", "Period 5", "10:57", "11:42", {"lunch": true}],
+                    ["6", "Period 6", "11:48", "12:33", {"lunch": true}],
+                    ["7", "Period 7", "12:39", "13:24", {"lunch": true}],
+                    ["8", "Period 8", "13:30", "14:15"]
+                ]
+            },
+            "assembly": {
+                "name": "A.M. Assembly Schedule",
+                "isPrimary": false,
+                "order": 4,
+                "periods": [
+                    ["1", "Period 1", "07:15", "07:57"],
+                    ["2", "Period 2", "08:03", "08:47"],
+                    ["asy", "Assembly", "08:53", "09:27"],
+                    ["3", "Period 3", "09:33", "10:15"],
+                    ["4", "Period 4", "10:21", "11:03", {"lunch": true}],
+                    ["5", "Period 5", "11:09", "11:51", {"lunch": true}],
+                    ["6", "Period 6", "11:57", "12:39", {"lunch": true}],
+                    ["7", "Period 7", "12:45", "13:27", {"lunch": true}],
+                    ["8", "Period 8", "13:33", "14:15"]
+                ]
+            },
+            "survey": {
+                "name": "Survey Schedule",
+                "isPrimary": false,
+                "order": 5,
+                "periods": [
+                    ["1", "Period 1", "07:15", "07:59"],
+                    ["2", "Period 2", "08:05", "08:51"],
+                    ["survey", "Survey", "08:51", "09:11"],
+                    ["3", "Period 3", "09:17", "10:01"],
+                    ["4", "Period 4", "10:07", "10:51", {"lunch": true}],
+                    ["5", "Period 5", "10:58", "11:42", {"lunch": true}],
+                    ["6", "Period 6", "11:49", "12:33", {"lunch": true}],
+                    ["7", "Period 7", "12:40", "13:24", {"lunch": true}],
+                    ["8", "Period 8", "13:31", "14:15"]
+                ]
+            }
+        },
+        "middle": {
+            "regular": {
+                "name": "Regular Schedule",
+                "isPrimary": true,
+                "order": 1,
+                "periods": [
+                    ["1", "Period 1", "07:50", "08:36"],
+                    ["2", "Period 2", "08:40", "09:26"],
+                    ["3", "Period 3", "09:30", "10:16"],
+                    ["4", "Period 4", "10:20", "11:14", {"lunch": true}],
+                    ["5", "Period 5", "11:18", "12:12", {"lunch": true}],
+                    ["6", "Period 6", "12:16", "13:10", {"lunch": true}],
+                    ["7", "Period 7", "13:14", "14:00"],
+                    ["8", "Period 8", "14:04", "14:50"]
+                ]
+            },
+            "earlyRelease": {
+                "name": "Early Release Schedule",
+                "isPrimary": false,
+                "order": 2,
+                "periods": [
+                    ["1", "Period 1", "07:50", "08:27"],
+                    ["2", "Period 2", "08:31", "09:08"],
+                    ["3", "Period 3", "09:12", "09:49"],
+                    ["7", "Period 7", "09:53", "10:30"],
+                    ["4", "Period 4", "10:34", "11:23", {"lunch": true}],
+                    ["5", "Period 5", "11:27", "12:16", {"lunch": true}],
+                    ["6", "Period 6", "12:20", "13:09", {"lunch": true}],
+                    ["8", "Period 8", "13:13", "13:50"]
+                ]
+            },
+            "testing": {
+                "name": "i-Ready Testing Schedule",
+                "isPrimary": false,
+                "order": 3,
+                "periods": [
+                    ["1", "Period 1", "07:50", "08:26"],
+                    ["testing", "Testing", "08:30", "10:40"],
+                    ["4", "Period 4", "10:44", "11:38", {"lunch": true}],
+                    ["5", "Period 5", "11:42", "12:36", {"lunch": true}],
+                    ["6", "Period 6", "12:40", "13:34", {"lunch": true}],
+                    ["2", "Period 2", "13:38", "14:12"],
+                    ["3", "Period 3", "14:16", "14:50"]
+                ]
+            },
+            "teamDay": {
+                "name": "Team Day Schedule",
+                "isPrimary": false,
+                "order": 4,
+                "periods": [
+                    ["1", "Period 1", "07:50", "08:16"],
+                    ["2", "Period 2", "08:20", "08:46"],
+                    ["3", "Period 3", "08:50", "09:16"],
+                    ["7", "Period 7", "09:20", "09:46"],
+                    ["8", "Period 8", "09:50", "10:16"],
+                    ["4", "Period 4", "10:20", "11:10", {"lunch": true}],
+                    ["5", "Period 5", "11:14", "12:04", {"lunch": true}],
+                    ["6", "Period 6", "12:08", "12:58", {"lunch": true}],
+                    ["team", "Team Time", "13:02", "14:50"]
+                ]
+            },
+            "assembly": {
+                "name": "Assembly Schedule",
+                "isPrimary": false,
+                "order": 5,
+                "periods": [
+                    ["1", "Period 1", "07:50", "08:05"],
+                    ["2", "Period 2", "08:09", "08:24"],
+                    ["3", "Period 3", "08:28", "08:43"],
+                    ["7", "Period 7", "08:47", "09:02"],
+                    ["8", "Period 8", "09:06", "09:21"],
+                    ["4", "Period 4", "09:25", "10:14"],
+                    ["5", "Period 5", "10:18", "11:07"],
+                    ["6", "Period 6", "11:11", "12:00"]
+                ]
+            }
+        }
+    }
+}

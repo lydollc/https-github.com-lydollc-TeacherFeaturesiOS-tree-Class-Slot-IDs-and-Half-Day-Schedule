@@ -1,0 +1,146 @@
+{
+    "version": "5.0.0",
+    "lastUpdated": "2025-09-08",
+    "districtId": "il_westchicago_94",
+    "districtName": "West Chicago Community High School District 94",
+    "shortDistrictName": "West Chicago D94",
+    "state": "IL",
+    "timezone": "America/Chicago",
+    
+    "lunchConfiguration": {
+        "engine": "waveSplit",
+        "affectedPeriods": ["4", "5", "6", "7", "8"],
+        "lunchOptions": {
+            "4": "Period 4 Lunch",
+            "5": "Period 5 Lunch",
+            "6": "Period 6 Lunch",
+            "7": "Period 7 Lunch",
+            "8": "Period 8 Lunch"
+        },
+        "waves": {
+            "lunch4": [
+                ["lunch", ["4"]],
+                ["class", ["5", "6"], "Period 5/6", "5-6"],
+                ["class", ["7", "8"], "Period 7/8", "7-8"]
+            ],
+            "lunch5": [
+                ["class", ["4"], "Period 4", "4-6"],
+                ["lunch", ["5"]],
+                ["class", ["6"], "Period 6", "4-6"],
+                ["class", ["7", "8"], "Period 7/8", "7-8"]
+            ],
+            "lunch6": [
+                ["class", ["4", "5"], "Period 4/5", "4-5"],
+                ["lunch", ["6"]],
+                ["class", ["7", "8"], "Period 7/8", "7-8"]
+            ],
+            "lunch7": [
+                ["class", ["4", "5"], "Period 4/5", "4-5"],
+                ["class", ["6"], "Period 6", "6-8"],
+                ["lunch", ["7"]],
+                ["class", ["8"], "Period 8", "6-8"]
+            ],
+            "lunch8": [
+                ["class", ["4", "5"], "Period 4/5", "4-5"],
+                ["class", ["6", "7"], "Period 6/7", "6-7"],
+                ["lunch", ["8"]]
+            ]
+        }
+    },
+    
+    "schools": {
+        "high": [
+            {
+                "id": "wcchs",
+                "name": "West Chicago Community High School",
+                "displayName": "Community High School",
+                "abbreviation": "WCCHS",
+                "address": "326 Joliet St, West Chicago, IL 60185",
+                "phone": "(630) 876-6200",
+                "mascot": "Wildcats"
+            }
+        ],
+        "middle": [],
+        "elementary": []
+    },
+    
+    "bellSchedules": {
+        "high":{
+            "regular": {
+                "name": "Daily Schedule",
+                "isPrimary": true,
+                "order": 1,
+                "optionalPeriods": ["0"],
+                "periods": [
+                    ["0", "Period 0", "07:04", "07:50"],
+                    ["1", "Period 1", "07:55", "08:41"],
+                    ["2", "Period 2", "08:46", "09:32"],
+                    ["3", "Period 3", "09:37", "10:23"],
+                    ["den", "Den Time", "10:28", "10:58"],
+                    ["4", "Period 4", "11:03", "11:26", {"lunch": true}],
+                    ["5", "Period 5", "11:31", "11:54", {"lunch": true}],
+                    ["6", "Period 6", "11:59", "12:22", {"lunch": true}],
+                    ["7", "Period 7", "12:27", "12:50", {"lunch": true}],
+                    ["8", "Period 8", "12:55", "13:18", {"lunch": true}],
+                    ["9", "Period 9", "13:23", "14:09"],
+                    ["10", "Period 10", "14:14", "15:00"]
+                ]
+            },
+            "lateStart": {
+                "name": "Late Start Mondays",
+                "isPrimary": false,
+                "order": 2,
+                "optionalPeriods": ["0"],
+                "periods": [
+                    ["0", "Period 0", "08:30", "09:10"],
+                    ["1", "Period 1", "09:15", "09:55"],
+                    ["2", "Period 2", "10:00", "10:40"],
+                    ["3", "Period 3", "10:45", "11:25"],
+                    ["4", "Period 4", "11:30", "11:50", {"lunch": true}],
+                    ["5", "Period 5", "11:55", "12:15", {"lunch": true}],
+                    ["6", "Period 6", "12:20", "12:40", {"lunch": true}],
+                    ["7", "Period 7", "12:45", "13:05", {"lunch": true}],
+                    ["8", "Period 8", "13:10", "13:30", {"lunch": true}],
+                    ["9", "Period 9", "13:35", "14:15"],
+                    ["10", "Period 10", "14:20", "15:00"]
+                ]
+            },
+            "assembly": {
+                "name": "Assembly Schedule",
+                "isPrimary": false,
+                "order": 3,
+                "optionalPeriods": ["0"],
+                "periods": [
+                    ["0", "Period 0", "07:05", "07:50"],
+                    ["1", "Period 1", "07:55", "08:40"],
+                    ["2", "Period 2", "08:45", "09:30"],
+                    ["3", "Period 3", "09:35", "10:20"],
+                    ["4", "Period 4", "10:25", "10:45", {"lunch": true}],
+                    ["5", "Period 5", "10:50", "11:10", {"lunch": true}],
+                    ["6", "Period 6", "11:15", "11:35", {"lunch": true}],
+                    ["7", "Period 7", "11:40", "12:00", {"lunch": true}],
+                    ["8", "Period 8", "12:05", "12:25", {"lunch": true}],
+                    ["9", "Period 9", "12:30", "13:15"],
+                    ["10", "Period 10", "13:20", "14:05"],
+                    ["assembly", "Assembly", "14:15", "15:00"]
+                ]
+            },
+            "halfDay": {
+                "name": "Half Day Schedule",
+                "isPrimary": false,
+                "order": 4,
+                "optionalPeriods": [],
+                "periods": [
+                    ["0", "Period 0", "07:20", "07:50"],
+                    ["1", "Period 1", "07:55", "08:25"],
+                    ["2", "Period 2", "08:30", "09:00"],
+                    ["3", "Period 3", "09:05", "09:40"],
+                    ["4-5-6", "Periods 4/5/6", "09:45", "10:15"],
+                    ["6-7-8", "Periods 6/7/8", "10:20", "10:50"],
+                    ["9", "Period 9", "10:55", "11:25"],
+                    ["10", "Period 10", "11:30", "12:00"]
+                ]
+            }
+        }
+    }
+}

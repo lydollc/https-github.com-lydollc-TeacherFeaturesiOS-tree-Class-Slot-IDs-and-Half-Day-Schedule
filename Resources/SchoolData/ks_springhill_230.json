@@ -1,0 +1,254 @@
+{
+    "version": "5.0.0",
+    "lastUpdated": "2025-01-27",
+    "districtId": "ks_springhill_230",
+    "districtName": "Spring Hill Unified School District 230",
+    "shortDistrictName": "Spring Hill USD 230",
+    "state": "KS",
+    "timezone": "America/Chicago",
+    
+    "lunchConfiguration": {
+        "high": {
+            "engine": "waveSplit",
+            "affectedPeriods": ["5"],
+            "lunchOptions": {
+                "5A": "Lunch 1",
+                "5B": "Lunch 2",
+                "5C": "Lunch 3"
+            },
+            "scheduleSpecific": {
+                "tuesday_thursday": {
+                    "affectedPeriods": ["4"],
+                    "lunchOptions": {
+                        "4A": "Lunch 1",
+                        "4B": "Lunch 2",
+                        "4C": "Lunch 3"
+                    },
+                    "waves": {
+                        "lunch4A": [
+                            ["lunch", ["4A"]],
+                            ["class", ["4"], "Period 4 (Part 2)", "4-2"]
+                        ],
+                        "lunch4B": [
+                            ["class", ["4"], "Period 4 (Part 1)", "4-1"],
+                            ["lunch", ["4B"]],
+                            ["class", ["4"], "Period 4 (Part 2)", "4-2"]
+                        ],
+                        "lunch4C": [
+                            ["class", ["4"], "Period 4 (Part 1)", "4-1"],
+                            ["lunch", ["4C"]]
+                        ]
+                    }
+                },
+                "wednesday": {
+                    "affectedPeriods": ["4"],
+                    "lunchOptions": {
+                        "4A": "Lunch 1",
+                        "4B": "Lunch 2",
+                        "4C": "Lunch 3"
+                    },
+                    "waves": {
+                        "lunch4A": [
+                            ["lunch", ["4A"]],
+                            ["class", ["4"], "Period 4 (Part 2)", "4-2"]
+                        ],
+                        "lunch4B": [
+                            ["class", ["4"], "Period 4 (Part 1)", "4-1"],
+                            ["lunch", ["4B"]],
+                            ["class", ["4"], "Period 4 (Part 2)", "4-2"]
+                        ],
+                        "lunch4C": [
+                            ["class", ["4"], "Period 4 (Part 1)", "4-1"],
+                            ["lunch", ["4C"]]
+                        ]
+                    }
+                }
+            },
+            "waves": {
+                "lunch5A": [
+                    ["lunch", ["5A"]],
+                    ["class", ["5"], "Period 5 (Part 2)", "5-2"]
+                ],
+                "lunch5B": [
+                    ["class", ["5"], "Period 5 (Part 1)", "5-1"],
+                    ["lunch", ["5B"]],
+                    ["class", ["5"], "Period 5 (Part 2)", "5-2"]
+                ],
+                "lunch5C": [
+                    ["class", ["5"], "Period 5 (Part 1)", "5-1"],
+                    ["lunch", ["5C"]]
+                ]
+            }
+        },
+        "middle": {
+            "engine": "waveSplit",
+            "affectedPeriods": ["5"],
+            "lunchOptions": {
+                "5A": "Lunch A",
+                "5B": "Lunch B"
+            },
+            "waves": {
+                "lunch5A": [
+                    ["lunch", ["5A"]],
+                    ["class", ["5"], "Period 5 (Part 2)", "5-2"]
+                ],
+                "lunch5B": [
+                    ["class", ["5"], "Period 5 (Part 1)", "5-1"],
+                    ["lunch", ["5B"]]
+                ]
+            }
+        }
+    },
+    
+    "schools": {
+        "high": [
+            {
+                "id": "shhs",
+                "name": "Spring Hill High School",
+                "displayName": "Spring Hill HS",
+                "abbreviation": "SHHS",
+                "address": "100 E Nichols St, Spring Hill, KS 66083",
+                "phone": "(913) 592-7200"
+            }
+        ],
+        "middle": [
+            {
+                "id": "fsms",
+                "name": "Forest Spring Middle School",
+                "displayName": "Forest Spring MS",
+                "abbreviation": "FSMS",
+                "address": "120 W Hale St, Spring Hill, KS 66083",
+                "phone": "(913) 592-7300"
+            },
+            {
+                "id": "shms",
+                "name": "Spring Hill Middle School",
+                "displayName": "Spring Hill MS",
+                "abbreviation": "SHMS",
+                "address": "17640 W 199th St, Spring Hill, KS 66083",
+                "phone": "(913) 592-7400"
+            },
+            {
+                "id": "wsms",
+                "name": "Woodland Spring Middle School",
+                "displayName": "Woodland Spring MS",
+                "abbreviation": "WSMS",
+                "address": "19701 S Ridgeview Rd, Spring Hill, KS 66083",
+                "phone": "(913) 592-7500"
+            }
+        ],
+        "elementary": []
+    },
+    
+    "bellSchedules": {
+        "high": {
+            "monday_friday": {
+                "name": "Purple Schedule (Monday & Friday)",
+                "isPrimary": true,
+                "order": 1,
+                "periods": [
+                    ["1", "Period 1", "08:05", "08:55"],
+                    ["2", "Period 2", "09:00", "09:50"],
+                    ["3", "Period 3", "09:55", "10:45"],
+                    ["4", "Period 4", "10:50", "11:40"],
+                    ["5", "Period 5", "11:45", "12:58", {"lunch": true}],
+                    ["6-adv", "Period 6/Advisory", "13:03", "13:25"],
+                    ["7", "Period 7", "13:30", "14:20"],
+                    ["8", "Period 8", "14:25", "15:15"]
+                ]
+            },
+            "tuesday_thursday": {
+                "name": "Gold Schedule (Tuesday & Thursday)",
+                "isPrimary": false,
+                "order": 2,
+                "periods": [
+                    ["1", "Period 1", "08:05", "08:55"],
+                    ["2", "Period 2", "09:00", "09:50"],
+                    ["3", "Period 3", "09:55", "10:45"],
+                    ["6-sem", "Period 6/Targeted Seminar", "10:50", "11:12"],
+                    ["4", "Period 4", "11:17", "12:30", {"lunch": true}],
+                    ["5", "Period 5", "12:35", "13:25"],
+                    ["7", "Period 7", "13:30", "14:20"],
+                    ["8", "Period 8", "14:25", "15:15"]
+                ]
+            },
+            "wednesday": {
+                "name": "Bronco/PLC Schedule (Wednesday Late Start)",
+                "isPrimary": false,
+                "order": 3,
+                "periods": [
+                    ["1", "Period 1", "09:10", "09:50"],
+                    ["2", "Period 2", "09:55", "10:35"],
+                    ["3", "Period 3", "10:40", "11:20"],
+                    ["4", "Period 4", "11:25", "12:35", {"lunch": true}],
+                    ["6-adv", "Period 6/Advisory", "12:40", "13:00"],
+                    ["5", "Period 5", "13:05", "13:45"],
+                    ["7", "Period 7", "13:50", "14:30"],
+                    ["8", "Period 8", "14:35", "15:15"]
+                ]
+            },
+            "testing": {
+                "name": "Testing Schedule",
+                "isPrimary": false,
+                "order": 4,
+                "periods": [
+                    ["1", "Period 1", "08:05", "08:50"],
+                    ["2", "Period 2", "08:55", "09:35"],
+                    ["3", "Period 3", "09:40", "10:25"],
+                    ["6-test", "Period 6/Advisory (Testing)", "10:30", "11:30"],
+                    ["4", "Period 4", "11:35", "12:50", {"lunch": true}],
+                    ["5", "Period 5", "12:55", "13:35"],
+                    ["7", "Period 7", "13:40", "14:25"],
+                    ["8", "Period 8", "14:30", "15:15"]
+                ]
+            }
+        },
+        "middle": {
+            "regular": {
+                "name": "Regular Schedule",
+                "isPrimary": true,
+                "order": 1,
+                "periods": [
+                    ["1", "Period 1", "08:10", "08:57"],
+                    ["2", "Period 2", "09:01", "09:48"],
+                    ["3", "Period 3", "09:52", "10:39"],
+                    ["4", "Period 4", "10:43", "11:30"],
+                    ["5", "Period 5", "11:34", "12:46", {"lunch": true}],
+                    ["6", "Period 6", "12:50", "13:37"],
+                    ["7", "Period 7", "13:41", "14:28"],
+                    ["mtss", "MTSS", "14:32", "15:20"]
+                ]
+            },
+            "plc": {
+                "name": "PLC Schedule",
+                "isPrimary": false,
+                "order": 2,
+                "periods": [
+                    ["plc", "PLC", "07:45", "09:00"],
+                    ["1", "Period 1", "09:10", "09:52"],
+                    ["2", "Period 2", "09:56", "10:38"],
+                    ["3", "Period 3", "10:42", "11:24"],
+                    ["4", "Period 4", "11:28", "12:35", {"lunch": true}],
+                    ["5", "Period 5", "12:39", "13:21"],
+                    ["6", "Period 6", "13:25", "14:07"],
+                    ["7", "Period 7", "14:11", "14:53"],
+                    ["advisory", "Advisory", "14:57", "15:20"]
+                ]
+            },
+            "earlyRelease": {
+                "name": "Early Dismissal",
+                "isPrimary": false,
+                "order": 3,
+                "periods": [
+                    ["1", "Period 1", "08:10", "08:47"],
+                    ["2", "Period 2", "08:51", "09:27"],
+                    ["3", "Period 3", "09:31", "10:07"],
+                    ["4", "Period 4", "10:11", "10:47"],
+                    ["5", "Period 5", "10:51", "12:00", {"lunch": true}],
+                    ["6", "Period 6", "12:04", "12:40"],
+                    ["7", "Period 7", "12:44", "13:20"]
+                ]
+            }
+        }
+    }
+}

@@ -1,0 +1,39 @@
+{
+  "manifestVersion": "1.0.0",
+  "lastUpdated": "2025-08-21",
+  "minimumAppVersion": "1.0.0",
+  "currentDataVersion": "2.2.0",
+  "currentCalendarVersion": "1.0.0",
+  "districts": {
+    "glenbard_87": {
+      "dataVersion": "2.2.0",
+      "calendarVersion": "1.0.0",
+      "lastUpdated": "2025-08-21",
+      "status": "current"
+    },
+    "lyons_204": {
+      "dataVersion": "2.2.0",
+      "calendarVersion": "1.0.0",
+      "lastUpdated": "2025-08-21",
+      "status": "current"
+    },
+    "stcharles_303": {
+      "dataVersion": "2.2.0",
+      "calendarVersion": "1.0.0",
+      "lastUpdated": "2025-01-21",
+      "status": "current"
+    },
+    "westchicago_94": {
+      "dataVersion": "2.2.0",
+      "calendarVersion": "1.0.0",
+      "lastUpdated": "2025-08-21",
+      "status": "current"
+    },
+    "springhill_230": {
+      "dataVersion": "2.2.0",
+      "calendarVersion": "1.0.0",
+      "lastUpdated": "2025-08-21",
+      "status": "current"
+    }
+  }
+}

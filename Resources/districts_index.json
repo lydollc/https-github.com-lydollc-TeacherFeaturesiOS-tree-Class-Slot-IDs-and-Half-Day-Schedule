@@ -1,0 +1,14 @@
+{
+  "version": "1.0.0",
+  "states": {
+    "IL": [
+      ["il_glenbard_87", "Glenbard Township High School District 87"],
+      ["il_lyons_204", "Lyons Township High School District 204"],
+      ["il_stcharles_303", "St. Charles Community Unit School District 303"],
+      ["il_westchicago_94", "West Chicago Community High School District 94"]
+    ],
+    "KS": [
+      ["ks_springhill_230", "Spring Hill Unified School District 230"]
+    ]
+  }
+}
