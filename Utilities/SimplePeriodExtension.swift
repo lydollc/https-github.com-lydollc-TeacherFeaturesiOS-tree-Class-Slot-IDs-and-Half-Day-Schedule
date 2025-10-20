@@ -1,3 +1,4 @@
+//Dummy change
 // SimplePeriodExtension.swift
 // Extension to add displayPeriod method to SimplePeriod
 

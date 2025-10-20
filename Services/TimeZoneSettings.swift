@@ -25,6 +25,8 @@ class TimeZoneSettings: ObservableObject {
         return displayTimeZone.abbreviation() ?? "Local"
     }
     
+    //This is a dummy change
+    
     private init() {
         // Load saved display timezone or use system default
         if let savedTimeZone = UserDefaults.standard.string(forKey: "selectedDisplayTimeZone"),
