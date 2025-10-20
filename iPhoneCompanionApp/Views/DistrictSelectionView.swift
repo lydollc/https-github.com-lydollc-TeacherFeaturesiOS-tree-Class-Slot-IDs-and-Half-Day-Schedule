@@ -214,7 +214,7 @@ struct TestableDistrictSelectionView: View {
         isLoading = true
         
         // Test loading the district
-        if let districtData = schoolDataService.loadDistrict(byId: selectedDistrictId) {
+        if schoolDataService.loadDistrict(byId: selectedDistrictId) != nil {
             
             // Find the district name
             let districtName = allDistricts.first { $0.id == selectedDistrictId }?.name ?? "Unknown"

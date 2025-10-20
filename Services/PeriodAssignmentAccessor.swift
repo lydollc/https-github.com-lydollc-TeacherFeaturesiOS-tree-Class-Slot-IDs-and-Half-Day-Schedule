@@ -58,7 +58,7 @@ extension UserProfileService {
         
         // Check if it's a school ID
         if let school = schoolDataService.selectedSchools.first(where: { $0.id == locationId }) {
-            return school.abbreviation ?? school.name
+            return school.abbreviation
         }
         
         // Check if it's a campus ID

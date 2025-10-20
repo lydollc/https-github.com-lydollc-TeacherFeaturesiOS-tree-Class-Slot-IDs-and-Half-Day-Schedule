@@ -1,3 +1,11 @@
+//
+//  SelectionProgressLogger.swift
+//  TeacherFeaturesiPhone
+//
+//  Created by Brendan McCormack on 10/19/25.
+//
+
+
 // SelectionProgressLogger.swift
 // Simplified approach: Only show dashboard when setup is actually complete
 
@@ -12,9 +20,9 @@ class SelectionProgressLogger {
     
     func logDistrictSelection(_ districtId: String, isAutomatic: Bool = false) {
         if isAutomatic {
-            print("🤖 AUTO-DETECTED: District \(districtId)")
+            print("ðŸ¤– AUTO-DETECTED: District \(districtId)")
         } else {
-            print("👤 USER ACTION: Selected district \(districtId)")
+            print("ðŸ‘¤ USER ACTION: Selected district \(districtId)")
         }
         print(String(repeating: "=", count: 60))
     }
@@ -46,14 +54,10 @@ class SelectionProgressLogger {
     
     private func logSelectionContext(isAutomatic: Bool, automaticReason: String, manualAction: String) {
         if isAutomatic {
-            print("🤖 AUTO-ASSIGNED: \(automaticReason.capitalized)")
+            print("ðŸ¤– AUTO-ASSIGNED: \(automaticReason.capitalized)")
         } else {
-            print("👤 USER ACTION: \(manualAction)")
+            print("ðŸ‘¤ USER ACTION: \(manualAction)")
         }
-    }
-    
-    private func logUserPreferencesInline() {
-        let profile = UserProfileService.shared.currentProfile
     }
     
     private func hasOptionalPeriods() -> Bool {

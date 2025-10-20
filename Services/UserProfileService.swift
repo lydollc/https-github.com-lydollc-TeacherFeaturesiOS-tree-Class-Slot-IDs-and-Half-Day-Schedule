@@ -26,18 +26,12 @@ class UserProfileService: ObservableObject {
     // MARK: - District Updates
     
     func updateDistrictId(_ districtId: String) {
-        let oldLunch = currentProfile.selectedLunch
-        let oldCampuses = currentProfile.campusIds
-        
         guard districtId != currentProfile.districtId else {
             return
         }
         
         currentProfile.updateDistrict(districtId)
         saveProfile()
-        
-        let newLunch = currentProfile.selectedLunch
-        let newCampuses = currentProfile.campusIds
     }
     
     func updateDistrict(_ districtId: String) {

@@ -126,11 +126,6 @@ struct LunchSelectionView: View {
             // For multiple schedules: start with all sections closed
             // For single schedule: expandedGroups doesn't matter (always open)
             expandedGroups = []
-            
-            // DIAGNOSTIC: Print what we loaded
-            for group in lunchGroups {
-                let selected = selections[group.id]
-            }
         }
     }
     
@@ -301,7 +296,6 @@ struct SimpleLunchSection: View {
             VStack(spacing: 12) {
                 // Calculate once, not in the ForEach
                 let availableOptions = lunchManager.getAvailableLunchOptions(for: group)
-                let unavailableOptions = lunchManager.getUnavailableLunchOptions(for: group)
                 let availableIds = Set(availableOptions.map { $0.id })
                 
                 // Show ALL lunch options in period order

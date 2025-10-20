@@ -37,8 +37,6 @@ extension SchoolDataService {
             
             if isApplicable {
                 applicableSchedules[key] = schedule
-            } else {
-                print("   âŒ Schedule '\(key)' does not apply")
             }
         }
         
@@ -48,7 +46,7 @@ extension SchoolDataService {
         }
         
         // STEP 1: Look for primary schedule first
-        for (key, schedule) in applicableSchedules {
+        for (_, schedule) in applicableSchedules {
             if schedule.isPrimary == true {
                 return schedule
             }

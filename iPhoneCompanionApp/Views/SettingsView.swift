@@ -228,11 +228,6 @@ struct SettingsView: View {
     }
 
     private func determineComplexLabel(profile: UserProfile) -> String {
-        // Check if selections are all single-campus or all multi-campus
-        let selectedSchools = schoolDataService.currentDistrictData?.allSchools.filter {
-            profile.selectedSchoolIds.contains($0.id)
-        } ?? []
-        
         let selectionCount = max(profile.selectedSchoolIds.count, profile.campusIds.count)
         return selectionCount == 1 ? "School" : "Schools"
     }

@@ -163,10 +163,6 @@ class SetupDashboardLogger {
             // User has period assignments but no specific locations
             print("   🕒 Period Assignments: \(assignedCount)/\(totalCount) assigned")
             print("   📍 Locations: Not location-specific")
-        } else {
-            // Show the clean summary using our new computed properties
-            let locationSummary = profile.getLocationSummary()
-            print("   🕒 Period Assignments:")
         }
         
         // Show individual periods with status and location
@@ -195,7 +191,7 @@ class SetupDashboardLogger {
         
         // Single lunch selection (only one schedule with lunch)
         if selectedLunches.count == 1 {
-            let (groupId, periodId) = selectedLunches.first!
+            let (_, periodId) = selectedLunches.first!
             
             // Get the display name for the period
             let periodName = getPeriodDisplayName(periodId)

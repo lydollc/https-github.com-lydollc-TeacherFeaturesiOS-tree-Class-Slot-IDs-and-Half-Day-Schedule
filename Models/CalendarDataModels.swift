@@ -122,8 +122,6 @@ struct CalendarData: Codable {
 
     /// Get schedule key for a specific date and school level with hierarchical path parsing
     func getScheduleKeyWithHierarchy(for date: Date, schoolLevel: String? = nil, bellSchedules: [String: BellSchedule]? = nil) -> String? {
-        let dateString = formatDate(date)
-        let weekday = Calendar.current.component(.weekday, from: date)
         
         // Track how the schedule was resolved for logging
         var resolutionReason: String = ""
@@ -228,8 +226,7 @@ struct CalendarData: Codable {
             return scheduleKey // Fallback to key if no bell schedules available
         }
         
-        let level = schoolLevel ?? "high"
-        let levelSchedules = bellSchedules ?? [:]
+        let levelSchedules = bellSchedules
         
         if let schedule = levelSchedules[scheduleKey] {
             return schedule.name

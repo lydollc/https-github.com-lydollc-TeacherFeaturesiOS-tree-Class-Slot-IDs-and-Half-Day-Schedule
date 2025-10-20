@@ -56,14 +56,6 @@ class ScheduleService: ObservableObject {
             }
             .store(in: &cancellables)
         
-        // Listen for lunch selection changes
-//        NotificationCenter.default.addObserver(
-//            self,
-//            selector: #selector(lunchSelectionChanged),
-//            name: .lunchSelectionChanged,
-//            object: nil
-//        )
-        
         // Initial display update
         updateDisplay()
     }
@@ -78,7 +70,7 @@ class ScheduleService: ObservableObject {
     private func updateDisplay() {
         // ROBUST FIX: Don't process during reset transitions
         guard let district = schoolDataService.currentDistrictData,
-              let school = schoolDataService.primarySchool,  // UPDATED: Use primarySchool
+              let _ = schoolDataService.primarySchool,
               let schedule = schoolDataService.currentBellSchedule else {
             displayPeriods = []
             return
@@ -94,9 +86,6 @@ class ScheduleService: ObservableObject {
     // MARK: - Period Processing
     
     private func processForDisplay(_ periods: [BellPeriod], district: DistrictData) -> [DisplayPeriod] {
-        // Get lunch selection from manager
-        let userLunchChoice: String? = nil  // TODO: Update for multi-group lunch
-
         
         return periods.map { period in
             DisplayPeriod(
@@ -161,7 +150,7 @@ class ScheduleService: ObservableObject {
         }
         
         // Check if between periods
-        if let next = displayPeriods.first(where: { $0.startTime > nowString }) {
+        if displayPeriods.first(where: { $0.startTime > nowString }) != nil {
             // Check if school hasn't started
             if let first = displayPeriods.first, nowString < first.startTime {
                 return "Before School"

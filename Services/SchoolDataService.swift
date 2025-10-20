@@ -130,7 +130,6 @@ class SchoolDataService: ObservableObject {
     }
     
     func selectSchools(_ schools: [School]) {
-        let schoolNames = schools.map { $0.name }
         selectedSchools = schools
         userProfileService.updateSchools(schools.map { $0.id })
         updateCurrentSchedule()
@@ -232,7 +231,6 @@ class SchoolDataService: ObservableObject {
     
     /// Select campuses for multi-campus scenarios
     func selectCampuses(_ campuses: [Campus]) {
-        let campusNames = campuses.map { $0.name }
         SelectionProgressLogger.shared.logCampusAssignment(isAutomatic: false)
         let campusIds = campuses.map { $0.id }
         userProfileService.updateCampuses(campusIds)
@@ -247,7 +245,6 @@ class SchoolDataService: ObservableObject {
         
         guard !campusesToAssign.isEmpty else { return }
         
-        let campusNames = campusesToAssign.map { $0.name }
         let campusIds = campusesToAssign.map { $0.id }
         
         userProfileService.updateCampuses(campusIds)
@@ -300,7 +297,7 @@ class SchoolDataService: ObservableObject {
         }
         
         // STEP 1: Look for primary schedule first
-        for (key, schedule) in applicableSchedules {
+        for (_, schedule) in applicableSchedules {
             if schedule.isPrimary == true {
                 return schedule
             }

@@ -232,7 +232,7 @@ extension UserProfile {
         }
         
         if locationBreakdown.count == 1 {
-            let (location, count) = locationBreakdown.first!
+            let (location, _) = locationBreakdown.first!
             let totalAssigned = periodAssignments.filter { $0.isAssigned }.count
             let displayName = getLocationDisplayName(for: location) ?? location.uppercased()
             return "\(totalAssigned) period\(totalAssigned == 1 ? "" : "s") at \(displayName)"

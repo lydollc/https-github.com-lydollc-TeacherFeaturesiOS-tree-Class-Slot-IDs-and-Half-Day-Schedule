@@ -234,7 +234,7 @@ struct SchoolSelectionView: View {
                 if hasMultipleLevels && !isSingleSchoolDistrict {
                     Section {
                         HStack {
-                            if let level = selectedLevel {
+                            if selectedLevel != nil {
                                 Text("Showing: \(formattedLevels)")
                                     .font(.caption)
                                     .foregroundColor(.secondary)

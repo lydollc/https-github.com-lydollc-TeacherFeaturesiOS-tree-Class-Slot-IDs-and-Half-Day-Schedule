@@ -148,9 +148,6 @@ struct SetupFlowCoordinator: View {
                             periodIds.contains(periodId)
                         }
                         
-                        // ⭐️ FIX: Save periods to profile BEFORE clearing lunch
-                        // This ensures getAvailableLunchOptions can see them
-                        let profile = UserProfileService.shared.currentProfile
                         var tempAssignments: [UserPeriod] = []
                         
                         // Get all periods from schedule to maintain order
@@ -514,7 +511,7 @@ struct SetupFlowCoordinator: View {
         
         let groups = manager.getLunchGroups()
         
-        for (index, group) in groups.enumerated() {
+        for (_, _) in groups.enumerated() {
         }
         
         // Check if lunch selection is needed

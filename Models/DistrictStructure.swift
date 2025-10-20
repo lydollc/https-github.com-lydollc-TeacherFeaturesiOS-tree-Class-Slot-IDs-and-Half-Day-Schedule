@@ -27,7 +27,7 @@ enum DistrictStructure: CaseIterable {
         case .singleSchoolSingleCampus:
             // West Chicago: Show single school name, hide campus complexity
             if let school = dataService.selectedSchools.first {
-                return (schools: school.abbreviation ?? school.name, campuses: "Main Campus")
+                return (schools: school.abbreviation, campuses: "Main Campus")
             }
             return (schools: "Select District", campuses: "")
             
@@ -36,7 +36,7 @@ enum DistrictStructure: CaseIterable {
             if let school = dataService.selectedSchools.first {
                 let campuses = dataService.selectedCampuses
                 let campusText = campuses.count == 1 ? campuses[0].name : "\(campuses.count) Locations"
-                return (schools: school.abbreviation ?? school.name, campuses: campusText)
+                return (schools: school.abbreviation, campuses: campusText)
             }
             return (schools: "Select District", campuses: "")
             
@@ -44,7 +44,7 @@ enum DistrictStructure: CaseIterable {
             // Glenbard: Show school count, auto campuses
             let schools = dataService.selectedSchools
             let schoolText = schools.isEmpty ? "Select Schools" : 
-                            schools.count == 1 ? schools[0].abbreviation ?? schools[0].name :
+            schools.count == 1 ? schools[0].abbreviation :
                             "\(schools.count) Schools"
             return (schools: schoolText, campuses: "Auto-assigned")
             
@@ -54,7 +54,7 @@ enum DistrictStructure: CaseIterable {
             let campuses = dataService.selectedCampuses
             
             let schoolText = schools.isEmpty ? "Select Schools" :
-                           schools.count == 1 ? schools[0].abbreviation ?? schools[0].name :
+            schools.count == 1 ? schools[0].abbreviation :
                            "\(schools.count) Schools"
             
             let campusText = campuses.isEmpty ? "Select Campuses" :
