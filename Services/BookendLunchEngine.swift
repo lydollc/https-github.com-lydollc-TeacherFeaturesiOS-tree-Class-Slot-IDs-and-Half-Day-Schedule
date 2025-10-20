@@ -12,12 +12,12 @@ class BookendLunchEngine: LunchEngine {
     
     func getLunchOptions(districtId: String, schoolLevel: String?) -> [LunchOption] {
         return [
-            LunchOption(id: "A", displayName: "Early Lunch", description: "Lunch at start of period"),
-            LunchOption(id: "B", displayName: "Late Lunch", description: "Lunch at end of period")
+            LunchOption(id: "start", displayName: "Early Lunch", description: "Lunch at start of period", startTime: "11:00", endTime: "11:25"),
+            LunchOption(id: "end", displayName: "Late Lunch", description: "Lunch at end of period", startTime: "11:25", endTime: "11:50")
         ]
     }
     
     func validateChoice(_ choice: String, districtId: String, schoolLevel: String?) -> Bool {
-        return ["A", "B"].contains(choice)
+        return ["start", "end"].contains(choice)
     }
 }

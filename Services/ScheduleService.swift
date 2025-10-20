@@ -1,30 +1,26 @@
-// ScheduleService.swift - UPDATED FOR SINGLE SOURCE OF TRUTH
-// Pure display/formatting helper that gets all data from SchoolDataService
+// ScheduleService.swift
+// Complete file with lunch engine integration
 
 import Foundation
-import SwiftUI
 import Combine
 
 class ScheduleService: ObservableObject {
     static let shared = ScheduleService()
     
-    // Display-only properties
     @Published var displayPeriods: [DisplayPeriod] = []
-    @Published var currentTime = Date()
+    @Published var currentTime: Date = Date()
     
-    // References to the real data sources
     private let schoolDataService = SchoolDataService.shared
-    private let lunchManager = LunchSelectionManager.shared
     private var timer: Timer?
     private var cancellables = Set<AnyCancellable>()
     
-    // Computed properties - get data from SchoolDataService using new single source of truth
+    // Computed properties
     var currentScheduleName: String {
         schoolDataService.currentBellSchedule?.name ?? "Schedule"
     }
     
     var currentSchool: School? {
-        schoolDataService.primarySchool  // UPDATED: Use primarySchool instead of currentSchool
+        schoolDataService.primarySchool
     }
     
     var currentDistrict: DistrictData? {
@@ -37,20 +33,27 @@ class ScheduleService: ObservableObject {
             self.currentTime = Date()
         }
         
-        // Listen for changes from SchoolDataService using new single source of truth
+        // Listen for changes from SchoolDataService
         schoolDataService.$currentBellSchedule
             .sink { [weak self] _ in
                 self?.updateDisplay()
             }
             .store(in: &cancellables)
         
-        schoolDataService.$selectedSchools  // UPDATED: Listen to selectedSchools instead of currentSchool
+        schoolDataService.$selectedSchools
             .sink { [weak self] _ in
                 self?.updateDisplay()
             }
             .store(in: &cancellables)
         
         schoolDataService.$currentDistrictData
+            .sink { [weak self] _ in
+                self?.updateDisplay()
+            }
+            .store(in: &cancellables)
+        
+        // Listen for lunch selection changes
+        NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)
             .sink { [weak self] _ in
                 self?.updateDisplay()
             }
@@ -68,7 +71,6 @@ class ScheduleService: ObservableObject {
     // MARK: - Display Update (Core Logic)
     
     private func updateDisplay() {
-        // ROBUST FIX: Don't process during reset transitions
         guard let district = schoolDataService.currentDistrictData,
               let _ = schoolDataService.primarySchool,
               let schedule = schoolDataService.currentBellSchedule else {
@@ -76,27 +78,109 @@ class ScheduleService: ObservableObject {
             return
         }
         
-        // Get periods from the selected schedule
-        let periods = schedule.getPeriods()
+        // Get base periods from the schedule
+        let basePeriods = schedule.getPeriods()
         
-        // Process for display (handle lunch configuration if present)
-        displayPeriods = processForDisplay(periods, district: district)
+        // Process with lunch engine if available
+        let processed = processWithLunchEngine(basePeriods, district: district, schedule: schedule)
+        
+        // Only update if the value actually changed
+        if displayPeriods != processed {
+            displayPeriods = processed
+        }
     }
     
-    // MARK: - Period Processing
+    // MARK: - Lunch Engine Integration
     
-    private func processForDisplay(_ periods: [BellPeriod], district: DistrictData) -> [DisplayPeriod] {
+    private func processWithLunchEngine(_ periods: [BellPeriod], district: DistrictData, schedule: BellSchedule) -> [DisplayPeriod] {
         
-        return periods.map { period in
-            DisplayPeriod(
-                id: period.id,
-                displayName: period.displayName,
-                startTime: period.startTime,
-                endTime: period.endTime,
-                isLunch: period.isLunch,
-                isOptional: period.isOptional
-            )
+        // Check if district has lunch configuration
+        guard let lunchConfig = loadLunchConfigDictionary(for: district.districtId) else {
+            // No lunch engine - return periods as-is
+            return periods.map { $0.toDisplayPeriod() }
         }
+        
+        // Determine which engine to use based on lunch configuration
+        guard let engineType = lunchConfig["engine"] as? String else {
+            return periods.map { $0.toDisplayPeriod() }
+        }
+        
+        // Get user's lunch choice from the profile (your existing system)
+        let userLunchChoice = getUserLunchChoiceForSchedule(schedule)
+        
+        // Route to appropriate engine based on type
+        switch engineType.lowercased() {
+        case "wavesplit":
+            return WaveSplitLunchEngine.processLunch(
+                periods: periods,
+                userLunchChoice: userLunchChoice,
+                lunchConfig: lunchConfig,
+                scheduleType: getScheduleKey(schedule)
+            )
+            
+        case "simple":
+            // TODO: Implement SimpleLunchEngine processing
+            return periods.map { $0.toDisplayPeriod() }
+            
+        case "bookend":
+            // TODO: Implement BookendLunchEngine processing
+            return periods.map { $0.toDisplayPeriod() }
+            
+        case "staggered":
+            // TODO: Implement StaggeredLunchEngine processing
+            return periods.map { $0.toDisplayPeriod() }
+            
+        default:
+            print("Unknown lunch engine type: \(engineType)")
+            return periods.map { $0.toDisplayPeriod() }
+        }
+    }
+    
+    // MARK: - Helper Methods
+    
+    private func loadLunchConfigDictionary(for districtId: String) -> [String: Any]? {
+        guard let url = Bundle.main.url(forResource: districtId, withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let lunchConfig = json["lunchConfiguration"] as? [String: Any] else {
+            return nil
+        }
+        
+        return lunchConfig
+    }
+    
+    private func getUserLunchChoiceForSchedule(_ schedule: BellSchedule) -> String {
+        // Get the lunch group ID for this schedule
+        let groupId = schedule.effectiveLunchGroupId
+        
+        // Get user's selection from UserProfile (your existing system)
+        let userProfile = UserProfileService.shared.currentProfile
+        
+        if let selectedLunch = userProfile.selectedLunches[groupId] {
+            return selectedLunch
+        }
+        
+        // Default fallback - return first available lunch option
+        // This ensures the app doesn't crash if user hasn't selected yet
+        return "6"  // West Chicago default
+    }
+    
+    private func getScheduleKey(_ schedule: BellSchedule) -> String? {
+        // Try to find the schedule key by matching against district data
+        guard let districtData = schoolDataService.currentDistrictData,
+              let schoolLevel = schoolDataService.currentSchoolLevel,
+              let levelSchedules = districtData.bellSchedules?[schoolLevel] else {
+            return nil
+        }
+        
+        // Find the key that matches this schedule
+        for (key, sched) in levelSchedules {
+            if sched.name == schedule.name {
+                return key
+            }
+        }
+        
+        return nil
     }
     
     // MARK: - Current Period Info
@@ -119,7 +203,7 @@ class ScheduleService: ObservableObject {
         return displayPeriods.first { $0.startTime > now }
     }
     
-    // MARK: - Watch Data
+    // MARK: - Watch/ContentView Display Data
     
     var watchTimeRemaining: String {
         let formatter = DateFormatter()
@@ -174,7 +258,7 @@ class ScheduleService: ObservableObject {
         return nil
     }
     
-    // MARK: - Helper Methods
+    // MARK: - Time Calculations
     
     private func calculateTimeRemaining(until targetTime: String) -> String {
         let formatter = DateFormatter()
@@ -215,17 +299,39 @@ class ScheduleService: ObservableObject {
         return String(format: "%d:%02d", minutes, seconds)
     }
     
-    // MARK: - Compatibility Methods (for existing code that calls ScheduleService)
+    // MARK: - Public API for Lunch Selection
     
-    func setManualSchedule(_ key: String?) {
-        // This would need to be implemented in SchoolDataService if needed
-        // For now, just log that it was called
+    /// Get available lunch options for current district
+    func getAvailableLunchOptions() -> [LunchOption] {
+        guard let districtId = currentDistrict?.districtId,
+              let engine = LunchEngineFactory.getEngine(for: districtId, schoolLevel: nil) else {
+            return []
+        }
+        
+        return engine.getLunchOptions(districtId: districtId, schoolLevel: nil)
     }
     
-    // Add this method for BellScheduleTimeManager compatibility
+    /// Set user's lunch choice
+    func setLunchChoice(_ periodId: String) {
+        UserDefaults.standard.set(periodId, forKey: "selectedLunchPeriod")
+        updateDisplay() // Refresh the schedule
+    }
+    
+    /// Check if lunch selection is required
+    var isLunchSelectionRequired: Bool {
+        guard let districtId = currentDistrict?.districtId else { return false }
+        return LunchEngineFactory.getEngine(for: districtId, schoolLevel: nil) != nil
+    }
+    
+    /// Check if user has selected a lunch
+    var hasSelectedLunch: Bool {
+        return UserDefaults.standard.string(forKey: "selectedLunchPeriod") != nil
+    }
+    
+    // MARK: - Compatibility Methods
+    
+    /// Compatibility method for existing code
     func updateSchedule() {
-        // The simplified service updates automatically via Combine publishers
-        // so this method doesn't need to do anything, but we keep it for compatibility
         updateDisplay()
     }
 }

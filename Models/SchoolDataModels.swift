@@ -221,6 +221,20 @@ struct BellPeriod: Codable, Identifiable {
     }
 }
 
+extension BellPeriod {
+    /// Convenience initializer for creating BellPeriod programmatically
+    /// Used by lunch engines to create modified periods
+    init(id: String, period: String, name: String, startTime: String, endTime: String, isOptional: Bool, isLunch: Bool) {
+        self.id = id
+        self.period = period
+        self.name = name
+        self.startTime = startTime
+        self.endTime = endTime
+        self.isOptional = isOptional
+        self.isLunch = isLunch
+    }
+}
+
 // MARK: - Schedule Variant
 
 struct ScheduleVariant: Codable {

@@ -234,7 +234,15 @@ struct SetupFlowCoordinator: View {
                 LunchSelectionView(
                     onComplete: {
                         activeSheet = nil
-                        completeFlow()
+                        // Only log full dashboard if this was a complete setup flow
+                        // If starting from Settings (step 6), don't complete the flow
+                        if startingAtStep == nil || startingAtStep! < 6 {
+                            completeFlow()
+                        } else {
+                            // Just dismiss without logging full dashboard
+                            dismiss()
+                            onComplete?()
+                        }
                     },
                     isFromSettings: fromSettings
                 )

@@ -1,77 +1,92 @@
 // WaveSplitLunchEngine.swift
-// Generic wave-split lunch engine - no district-specific code
+// Generic wave-split lunch engine for West Chicago and similar districts
+// Updated to conform to LunchEngine protocol
 
 import Foundation
 
-class WaveSplitLunchEngine {
+// MARK: - LunchEngine Protocol Conformance
+
+class WaveSplitLunchEngine: LunchEngine {
+    
+    func generateSchedule(baseSchedule: [BellPeriod], userChoice: String, districtId: String) -> [BellPeriod] {
+        guard let config = LunchConfigurationLoader.loadConfig(for: districtId, schoolLevel: nil) else {
+            print("WaveSplitLunchEngine: No configuration found for \(districtId)")
+            return baseSchedule
+        }
+        
+        // Convert DisplayPeriod back to BellPeriod
+        let displayPeriods = WaveSplitLunchEngine.processLunch(
+            periods: baseSchedule,
+            userLunchChoice: userChoice,
+            lunchConfig: config.configuration
+        )
+        
+        // Convert DisplayPeriods back to BellPeriods for consistency
+        return convertDisplayPeriodsToBellPeriods(displayPeriods, originalPeriods: baseSchedule)
+    }
+    
+    func getLunchOptions(districtId: String, schoolLevel: String?) -> [LunchOption] {
+        guard let config = LunchConfigurationLoader.loadConfig(for: districtId, schoolLevel: schoolLevel),
+              let lunchOptions = config.configuration["lunchOptions"] as? [String: String] else {
+            return []
+        }
+        
+        // Return lunch options sorted by ID
+        return lunchOptions.map { key, value in
+            LunchOption(
+                id: key,
+                displayName: value,
+                description: "Lunch during period \(key)",
+                startTime: "00:00",  // TODO: Get actual times from schedule
+                endTime: "00:00"
+            )
+        }.sorted { $0.id < $1.id }
+    }
+    
+    func validateChoice(_ choice: String, districtId: String, schoolLevel: String?) -> Bool {
+        let options = getLunchOptions(districtId: districtId, schoolLevel: schoolLevel)
+        return options.contains { $0.id == choice }
+    }
+    
+    // MARK: - Helper Methods
+    
+    private func convertDisplayPeriodsToBellPeriods(_ displayPeriods: [DisplayPeriod], originalPeriods: [BellPeriod]) -> [BellPeriod] {
+        return displayPeriods.map { displayPeriod in
+            // Try to find original period for metadata
+            if let original = originalPeriods.first(where: { $0.id == displayPeriod.id }) {
+                return original
+            }
+            
+            // Create new BellPeriod from DisplayPeriod
+            return BellPeriod(
+                id: displayPeriod.id,
+                period: displayPeriod.id,
+                name: displayPeriod.displayName,
+                startTime: displayPeriod.startTime,
+                endTime: displayPeriod.endTime,
+                isOptional: displayPeriod.isOptional,
+                isLunch: displayPeriod.isLunch
+            )
+        }
+    }
+}
+
+// MARK: - Static Processing Methods (Original Implementation)
+
+extension WaveSplitLunchEngine {
     
     /// Process periods using wave-split lunch configuration from JSON
     /// - Parameters:
     ///   - periods: All bell periods for the current schedule
     ///   - userLunchChoice: User's selected lunch period (e.g., "4", "5", etc.)
     ///   - lunchConfig: Lunch configuration from district JSON
+    ///   - scheduleType: Optional schedule type for schedule-specific configurations
     /// - Returns: Display periods with lunch applied and periods merged as needed
     static func processLunch(
         periods: [BellPeriod],
         userLunchChoice: String,
-        lunchConfig: [String: Any]
-    ) -> [DisplayPeriod] {
-        
-        // Validate configuration
-        guard let engine = lunchConfig["engine"] as? String,
-              engine == "waveSplit",
-              let affectedPeriods = lunchConfig["affectedPeriods"] as? [String],
-              let waves = lunchConfig["waves"] as? [String: [[Any]]] else {
-            // No wave-split config, return periods unchanged
-            return periods.map { $0.toDisplayPeriod() }
-        }
-        
-        // Find the pattern for the user's lunch choice
-        let lunchKey = "lunch\(userLunchChoice)"
-        guard let wavePattern = waves[lunchKey] else {
-            // Invalid lunch choice, return periods unchanged
-            print("Warning: No wave pattern found for \(lunchKey)")
-            return periods.map { $0.toDisplayPeriod() }
-        }
-        
-        var result: [DisplayPeriod] = []
-        var processedPeriodIds = Set<String>()
-        
-        // Process all periods in order
-        for period in periods {
-            // Skip if already processed as part of lunch block
-            if processedPeriodIds.contains(period.id) {
-                continue
-            }
-            
-            // Check if this period is part of the lunch block
-            if affectedPeriods.contains(period.id) {
-                // Process the entire lunch block when we hit the first affected period
-                if processedPeriodIds.isEmpty || !affectedPeriods.contains(where: { processedPeriodIds.contains($0) }) {
-                    let lunchBlockPeriods = processLunchBlock(
-                        wavePattern: wavePattern,
-                        allPeriods: periods,
-                        affectedPeriods: affectedPeriods
-                    )
-                    result.append(contentsOf: lunchBlockPeriods)
-                    
-                    // Mark all affected periods as processed
-                    affectedPeriods.forEach { processedPeriodIds.insert($0) }
-                }
-            } else {
-                // Non-lunch period, add as-is
-                result.append(period.toDisplayPeriod())
-            }
-        }
-        
-        return result
-    }
-
-    static func processLunch(
-        periods: [BellPeriod],
-        userLunchChoice: String,
         lunchConfig: [String: Any],
-        scheduleType: String? = nil  // Add schedule type parameter
+        scheduleType: String? = nil
     ) -> [DisplayPeriod] {
         
         // Validate configuration
@@ -105,7 +120,6 @@ class WaveSplitLunchEngine {
             return periods.map { $0.toDisplayPeriod() }
         }
         
-        // Rest of the implementation remains the same...
         var result: [DisplayPeriod] = []
         var processedPeriodIds = Set<String>()
         
@@ -212,7 +226,8 @@ class WaveSplitLunchEngine {
     }
 }
 
-// Extension to convert BellPeriod to DisplayPeriod
+// MARK: - BellPeriod Extension
+
 extension BellPeriod {
     func toDisplayPeriod() -> DisplayPeriod {
         return DisplayPeriod(
@@ -220,7 +235,7 @@ extension BellPeriod {
             displayName: self.displayName,
             startTime: self.startTime,
             endTime: self.endTime,
-            isLunch: false,
+            isLunch: self.isLunch,
             isOptional: self.isOptional
         )
     }

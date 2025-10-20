@@ -139,7 +139,6 @@ struct SettingsView: View {
             .sheet(item: $setupStartPoint) { startPoint in
                 SetupFlowCoordinator(
                     onComplete: {
-                        print("SETTINGS: Setup completed from step \(startPoint.stepNumber)")
                         setupStartPoint = nil
                         refreshID = UUID()
                     },

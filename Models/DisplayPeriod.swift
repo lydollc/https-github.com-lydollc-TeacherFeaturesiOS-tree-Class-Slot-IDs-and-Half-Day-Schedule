@@ -5,7 +5,7 @@ import Foundation
 
 // MARK: - Display Period (for UI)
 
-struct DisplayPeriod: Identifiable {
+struct DisplayPeriod: Identifiable, Equatable {
     let id: String
     let displayName: String
     let startTime: String

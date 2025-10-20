@@ -50,7 +50,9 @@ class SimpleLunchEngine: LunchEngine {
             LunchOption(
                 id: key,
                 displayName: value,
-                description: "Lunch during period \(key)"
+                description: "Lunch during period \(key)",
+                startTime: "00:00",  // TODO: Get actual times from schedule
+                endTime: "00:00"
             )
         }.sorted { $0.id < $1.id }
     }
@@ -132,19 +134,5 @@ class SimpleLunchEngine: LunchEngine {
         let mins = totalMinutes % 60
         
         return String(format: "%02d:%02d", hours, mins)
-    }
-}
-
-// MARK: - BellPeriod Extension for Engine
-
-extension BellPeriod {
-    init(id: String, period: String, name: String, startTime: String, endTime: String, isOptional: Bool, isLunch: Bool) {
-        self.id = id
-        self.period = period
-        self.name = name
-        self.startTime = startTime
-        self.endTime = endTime
-        self.isOptional = isOptional
-        self.isLunch = isLunch
     }
 }

@@ -108,9 +108,16 @@ class LunchSelectionManager {
     }
     
     // MARK: - Lunch Options
-    
+
     /// Get lunch options for a specific schedule
     func getLunchOptions(for schedule: BellSchedule) -> [LunchOption] {
+        
+        // Try engine-based approach first
+        if let engineOptions = getLunchOptionsFromEngine(for: schedule), !engineOptions.isEmpty {
+            return engineOptions
+        }
+        
+        // Fallback to existing approach (from periods marked isLunch)
         let periods = schedule.getPeriods()
         
         return periods
@@ -119,7 +126,7 @@ class LunchSelectionManager {
                 LunchOption(
                     id: period.id,
                     displayName: period.displayName,
-                    description: "",  // Can be enhanced later
+                    description: "",
                     startTime: period.startTime,
                     endTime: period.endTime
                 )
@@ -147,5 +154,86 @@ class LunchSelectionManager {
     
     private func hasLunchPeriods(_ schedule: BellSchedule) -> Bool {
         return schedule.getPeriods().contains { $0.isLunch }
+    }
+}
+
+extension LunchSelectionManager {
+    
+    /// Get lunch options for a specific schedule using the appropriate engine
+    /// This replaces/enhances your existing getLunchOptions(for schedule:) method
+    func getLunchOptionsUsingEngine(for schedule: BellSchedule) -> [LunchOption] {
+        
+        // First, try the engine-based approach
+        if let engineOptions = getLunchOptionsFromEngine(for: schedule), !engineOptions.isEmpty {
+            return engineOptions
+        }
+        
+        // Fallback to your existing approach (from periods marked isLunch)
+        let periods = schedule.getPeriods()
+        
+        return periods
+            .filter { $0.isLunch }
+            .map { period in
+                LunchOption(
+                    id: period.id,
+                    displayName: period.displayName,
+                    description: "",
+                    startTime: period.startTime,
+                    endTime: period.endTime
+                )
+            }
+    }
+    
+    /// Get lunch options using the lunch engine system
+    private func getLunchOptionsFromEngine(for schedule: BellSchedule) -> [LunchOption]? {
+        guard let districtData = schoolDataService.currentDistrictData,
+              let lunchConfig = loadLunchConfigDictionary(for: districtData.districtId),
+              let _ = lunchConfig["engine"] as? String else {
+            return nil
+        }
+        
+        // Get lunch options from the configuration
+        guard let lunchOptionsDict = lunchConfig["lunchOptions"] as? [String: String] else {
+            return nil
+        }
+        
+        // Get actual periods to find timing
+        let periods = schedule.getPeriods()
+        let periodMap = Dictionary(uniqueKeysWithValues: periods.map { ($0.id, $0) })
+        
+        // Build LunchOption array
+        return lunchOptionsDict.map { key, displayName in
+            // Try to find the corresponding period for timing
+            if let period = periodMap[key] {
+                return LunchOption(
+                    id: key,
+                    displayName: displayName,
+                    description: "Lunch during period \(key)",
+                    startTime: period.startTime,
+                    endTime: period.endTime
+                )
+            } else {
+                // Period not found, use placeholder times
+                return LunchOption(
+                    id: key,
+                    displayName: displayName,
+                    description: "Lunch during period \(key)",
+                    startTime: "00:00",
+                    endTime: "00:00"
+                )
+            }
+        }.sorted { $0.id < $1.id }
+    }
+    
+    /// Load lunch configuration from JSON
+    private func loadLunchConfigDictionary(for districtId: String) -> [String: Any]? {
+        guard let url = Bundle.main.url(forResource: districtId, withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let lunchConfig = json["lunchConfiguration"] as? [String: Any] else {
+            return nil
+        }
+        
+        return lunchConfig
     }
 }

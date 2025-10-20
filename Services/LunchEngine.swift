@@ -1,5 +1,6 @@
 // LunchEngine.swift
 // Core lunch engine system
+// Updated: Removed duplicate LunchOption (now using LunchTypes.swift)
 
 import Foundation
 
@@ -16,13 +17,7 @@ protocol LunchEngine {
     func validateChoice(_ choice: String, districtId: String, schoolLevel: String?) -> Bool
 }
 
-// MARK: - Supporting Models
-
-struct LunchOption: Identifiable {
-    let id: String
-    let displayName: String
-    let description: String
-}
+// NOTE: LunchOption is defined in LunchTypes.swift to avoid duplication
 
 // MARK: - Engine Factory
 
@@ -33,12 +28,12 @@ class LunchEngineFactory {
         }
         
         switch config.engine.lowercased() {
-        case "simple", "wavesplit":
+        case "simple":
             return SimpleLunchEngine()
+        case "wavesplit":
+            return WaveSplitLunchEngine()
         case "bookend":
             return BookendLunchEngine()
-        case "compression":
-            return CompressionLunchEngine()
         case "staggered":
             return StaggeredLunchEngine()
         default:
@@ -124,33 +119,5 @@ extension LunchEngineConfig {
     
     func getWaves(_ key: String) -> [String: [[Any]]]? {
         return configuration[key] as? [String: [[Any]]]
-    }
-}
-
-func testLunchEngines() {
-    let testCases = [
-        ("il_westchicago_94", nil),
-        ("il_glenbard_87", nil),
-        ("il_stcharles_303", "high"),
-        ("il_stcharles_303", "middle"),
-        ("il_lyons_204", nil),
-        ("ks_springhill_230", "high"),
-        ("ks_springhill_230", "middle")
-    ]
-    
-    for (districtId, schoolLevel) in testCases {
-        print("\n--- Testing \(districtId) \(schoolLevel ?? "default") ---")
-        
-        if let engine = LunchEngineFactory.getEngine(for: districtId, schoolLevel: schoolLevel) {
-            print("✅ Engine created: \(type(of: engine))")
-            
-            let options = engine.getLunchOptions(districtId: districtId, schoolLevel: schoolLevel)
-            print("   Lunch options: \(options.count)")
-            for option in options {
-//                print("     - \(option.id): \(option.displayName)")
-            }
-        } else {
-            print("❌ No engine available")
-        }
     }
 }

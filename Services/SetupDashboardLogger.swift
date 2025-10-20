@@ -13,12 +13,51 @@ class SetupDashboardLogger {
     
     // MARK: - Main Dashboard Function (called at app launch, setup complete)
     
-    func logFullDashboard(context: String) {
-        printHeader(context: context)
-        logDistrictInfo()
-        print("") // Line break to separate sections
-        logUserProfile()
-        printFooter()
+    func logFullDashboard(context: String, changedItem: String? = nil) {
+            printHeader(context: context, changedItem: changedItem)
+            logDistrictInfo()
+            print("")
+            logUserProfile()
+            printFooter()
+        }
+        
+        // MARK: - Focused Lunch Logging
+        
+        /// Logs ONLY the lunch block - use when user changes lunch from Settings
+        func logLunchBlockOnly(oldLunchId: String?, newLunchId: String?) {
+            print("")
+            print("🍽️  LUNCH PERIOD UPDATE")
+            if let old = oldLunchId, let new = newLunchId {
+                print("   🔄 Period \(old) → Period \(new)")
+            }
+            print("============================================================")
+            
+            logLunchBlock()
+            
+            print("============================================================")
+            print("")
+        }
+        
+    private func logLunchBlock() {
+        let profile = userProfileService.currentProfile
+        let assignments = profile.periodAssignments
+        
+        // Get only the lunch block periods
+        let displayPeriods = ScheduleService.shared.displayPeriods
+        let (_, lunchBlock, _) = groupPeriods(displayPeriods)
+        
+        if lunchBlock.isEmpty {
+            print("   ⚠️  No lunch periods found in schedule")
+            return
+        }
+        
+        print("📅 LUNCH CONFIGURATION:")
+        print("")
+        print("   🍽️  Lunch Block:")
+        
+        for period in lunchBlock {
+            printPeriod(period, assignments: assignments, indent: "      ")
+        }
     }
     
     // MARK: - Step-specific Logging (called during setup flow)
@@ -141,36 +180,232 @@ class SetupDashboardLogger {
     }
     
     // MARK: - UPDATED: Fixed Period Summary Method
+
+    // Updated logPeriodSummary() method for SetupDashboardLogger.swift
+    // Replace your existing logPeriodSummary() method with this
+
     private func logPeriodSummary() {
         let profile = userProfileService.currentProfile
         let assignments = profile.periodAssignments
         
         if assignments.isEmpty {
-            // Add this right before "🕒 Period Assignments: None"
             print("📍 DEBUG: teachingPeriods = \(UserDefaults.standard.dictionary(forKey: "teachingPeriods") ?? [:])")
-            print("   🕒 Period Assignments: None")
-            
+            print("   🕐 Period Assignments: None")
             return
         }
         
-        let assignedCount = assignments.filter { $0.isAssigned }.count
-        let totalCount = assignments.count
+        // Use display periods from ScheduleService (after lunch engine processing)
+        let displayPeriods = ScheduleService.shared.displayPeriods
         
-        // Use the new teachingLocations array for display
-        let locations = profile.teachingLocations
-        
-        if locations.isEmpty {
-            // User has period assignments but no specific locations
-            print("   🕒 Period Assignments: \(assignedCount)/\(totalCount) assigned")
-            print("   📍 Locations: Not location-specific")
+        if displayPeriods.isEmpty {
+            print("   🕐 Period Assignments: No schedule loaded")
+            return
         }
         
-        // Show individual periods with status and location
-        for assignment in assignments {
-            let periodName = getPeriodDisplayName(assignment.periodId)
-            let status = getPeriodStatus(for: assignment)
-            print("      \(status.icon) \(periodName): \(status.locationText(profile: profile))")
+        // Determine which lunch engine is being used
+        let lunchEngine = getLunchEngineName()
+        
+        // Print header with engine info
+        print("")
+        if let engine = lunchEngine {
+            print("   📅 SCHEDULE (\(engine) engine):")
+        } else {
+            print("   📅 SCHEDULE:")
         }
+        print("")
+        
+        // Group periods into pre-lunch, lunch block, and post-lunch
+        let (preLunch, lunchBlock, postLunch) = groupPeriods(displayPeriods)
+        
+        // Print Pre-Lunch periods
+        if !preLunch.isEmpty {
+            print("   Pre-Lunch Periods:")
+            for period in preLunch {
+                printPeriod(period, assignments: assignments, indent: "      ")
+            }
+            print("")
+        }
+        
+        // Print Lunch Block periods
+        if !lunchBlock.isEmpty {
+            print("   Lunch Block:")
+            for period in lunchBlock {
+                printPeriod(period, assignments: assignments, indent: "      ")
+            }
+            print("")
+        }
+        
+        // Print Post-Lunch periods
+        if !postLunch.isEmpty {
+            print("   Post-Lunch Periods:")
+            for period in postLunch {
+                printPeriod(period, assignments: assignments, indent: "      ")
+            }
+        }
+    }
+
+    func logLunchChange() {
+        print("")
+        print("🍽️ Lunch period changed:")
+        print("")
+        
+        // Get only the lunch block periods
+        let displayPeriods = ScheduleService.shared.displayPeriods
+        let (_, lunchBlock, _) = groupPeriods(displayPeriods)
+        
+        if !lunchBlock.isEmpty {
+            print("   Lunch Block:")
+            let profile = userProfileService.currentProfile
+            let assignments = profile.periodAssignments
+            
+            for period in lunchBlock {
+                printPeriod(period, assignments: assignments, indent: "      ")
+            }
+        }
+        
+        print("")
+    }
+
+    // MARK: - Helper Methods for Logging
+
+    private func getLunchEngineName() -> String? {
+        guard let districtId = schoolDataService.currentDistrictData?.districtId,
+              let url = Bundle.main.url(forResource: districtId, withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let lunchConfig = json["lunchConfiguration"] as? [String: Any],
+              let engine = lunchConfig["engine"] as? String else {
+            return nil
+        }
+        
+        return engine
+    }
+
+    private func groupPeriods(_ periods: [DisplayPeriod]) -> (preLunch: [DisplayPeriod], lunchBlock: [DisplayPeriod], postLunch: [DisplayPeriod]) {
+        var preLunch: [DisplayPeriod] = []
+        var lunchBlock: [DisplayPeriod] = []
+        var postLunch: [DisplayPeriod] = []
+        
+        // Find the first lunch-related period (lunch itself or merged period containing lunch periods)
+        let firstLunchIndex = periods.firstIndex { period in
+            period.isLunch ||
+            period.id.contains("-") && period.id.split(separator: "-").contains(where: { isLunchPeriodId(String($0)) })
+        }
+        
+        // Find the last lunch-related period
+        let lastLunchIndex = periods.lastIndex { period in
+            period.isLunch ||
+            period.id.contains("-") && period.id.split(separator: "-").contains(where: { isLunchPeriodId(String($0)) })
+        }
+        
+        for (index, period) in periods.enumerated() {
+            if let firstLunch = firstLunchIndex, let lastLunch = lastLunchIndex {
+                if index < firstLunch {
+                    preLunch.append(period)
+                } else if index >= firstLunch && index <= lastLunch {
+                    lunchBlock.append(period)
+                } else {
+                    postLunch.append(period)
+                }
+            } else {
+                // No lunch periods found - all periods go to pre-lunch
+                preLunch.append(period)
+            }
+        }
+        
+        return (preLunch, lunchBlock, postLunch)
+    }
+
+    private func isLunchPeriodId(_ periodId: String) -> Bool {
+        // Get lunch configuration to see which periods are lunch periods
+        guard let districtId = schoolDataService.currentDistrictData?.districtId,
+              let url = Bundle.main.url(forResource: districtId, withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let lunchConfig = json["lunchConfiguration"] as? [String: Any],
+              let affectedPeriods = lunchConfig["affectedPeriods"] as? [String] else {
+            return false
+        }
+        
+        return affectedPeriods.contains(periodId)
+    }
+
+    private func printPeriod(_ period: DisplayPeriod, assignments: [UserPeriod], indent: String) {
+        // Check if user is assigned to this period
+        let isAssigned = assignments.contains { assignment in
+            assignment.isAssigned && (
+                assignment.periodId == period.id ||
+                // Handle merged periods - check if any constituent period is assigned
+                period.id.split(separator: "-").contains(where: { assignment.periodId == String($0) })
+            )
+        }
+        
+        let icon: String
+        let locationText: String
+        var displayName = period.displayName
+        
+        if period.isOptional {
+            icon = "❌"
+            locationText = "Not assigned"
+        } else if period.isLunch {
+            // For lunch periods, show which period they're in
+            icon = "✅"
+            if let lunchPeriodId = getLunchPeriodId() {
+                displayName = "Period \(lunchPeriodId) (🍽️ Lunch)"
+            } else {
+                displayName = "Lunch (🍽️)"
+            }
+            // Find the location from the lunch period assignment
+            if let lunchPeriodId = getLunchPeriodId(),
+               let assignment = assignments.first(where: { $0.periodId == lunchPeriodId && $0.isAssigned }),
+               let location = assignment.locationId {
+                let locationName = getLocationDisplayName(location)
+                locationText = locationName
+            } else {
+                locationText = "Assigned"
+            }
+        } else if isAssigned {
+            icon = "✅"
+            // Find the location from any assigned constituent period
+            if let constituentPeriod = period.id.split(separator: "-").first,
+               let assignment = assignments.first(where: { $0.periodId == String(constituentPeriod) && $0.isAssigned }),
+               let location = assignment.locationId {
+                let locationName = getLocationDisplayName(location)
+                locationText = locationName
+            } else {
+                locationText = "Assigned"
+            }
+        } else {
+            icon = "❌"
+            locationText = "Not assigned"
+        }
+        
+        print("\(indent)\(icon) \(displayName): \(locationText)")
+    }
+
+    private func getLunchPeriodId() -> String? {
+        let profile = userProfileService.currentProfile
+        
+        // Get the first lunch selection (assumes single lunch group for now)
+        if let firstLunch = profile.selectedLunches.values.first {
+            return firstLunch
+        }
+        
+        return nil
+    }
+
+    private func getLocationDisplayName(_ locationId: String) -> String {
+        // Check campuses
+        if let campus = schoolDataService.selectedCampuses.first(where: { $0.id == locationId }) {
+            return campus.effectiveShortName
+        }
+        
+        // Check schools
+        if let school = schoolDataService.selectedSchools.first(where: { $0.id == locationId }) {
+            return school.abbreviation
+        }
+        
+        return locationId
     }
 
     func logLunchSelection() {
@@ -243,8 +478,15 @@ class SetupDashboardLogger {
     
     // MARK: - Formatting Helpers
     
-    private func printHeader(context: String) {
-        print("\n🏫 [\(context)] DASHBOARD")
+    private func printHeader(context: String, changedItem: String? = nil) {
+        print("")
+        print("🏫 [\(context)] DASHBOARD")
+        
+        // If something specific changed, highlight it
+        if let changed = changedItem {
+            print("   🔄 \(changed)")
+        }
+        
         print("============================================================")
     }
     

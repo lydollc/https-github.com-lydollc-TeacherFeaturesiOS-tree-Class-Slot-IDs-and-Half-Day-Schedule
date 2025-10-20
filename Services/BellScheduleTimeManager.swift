@@ -40,11 +40,8 @@ class BellScheduleTimeManager: ObservableObject {
         guard let schedule = SchoolDataService.shared.currentBellSchedule else {
             print("DEBUG BellScheduleTimeManager: No schedule from SchoolDataService")
             
-            // Try ScheduleService instead
-            if ScheduleService.shared.displayPeriods.isEmpty {
-                print("DEBUG BellScheduleTimeManager: No display periods from ScheduleService either")
-                ScheduleService.shared.updateSchedule() // This might be causing the loop!
-            }
+            // ScheduleService updates automatically, no need to call it here
+            print("DEBUG BellScheduleTimeManager: Using fallback to empty schedule")
             
             currentPeriod = nil
             nextPeriod = nil

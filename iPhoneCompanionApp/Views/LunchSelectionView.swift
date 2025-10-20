@@ -141,9 +141,34 @@ struct LunchSelectionView: View {
         selections = profile.selectedLunches
     }
     
+    // In LunchSelectionView.swift, update the saveLunchSelections() method:
+
+    private func getLunchPeriodId() -> String? {
+        // Get the first lunch selection from the selections dictionary
+        // For single-schedule districts, there's only one entry
+        return selections.values.first
+    }
+    
     private func saveLunchSelections() {
+        // Capture OLD lunch from the SAVED profile (before we modify it)
+        let oldLunch = userProfileService.currentProfile.selectedLunches.values.first
+        
+        // Now save the NEW selections
         userProfileService.currentProfile.selectedLunches = selections
         userProfileService.saveProfile()
+        
+        // If coming from Settings (step 6), log only the lunch block
+        if isFromSettings {
+            // Get NEW lunch from our local state (what we just saved)
+            let newLunch = selections.values.first
+            SetupDashboardLogger.shared.logLunchBlockOnly(
+                oldLunchId: oldLunch,
+                newLunchId: newLunch
+            )
+        }
+        
+        onComplete?()
+        dismiss()
     }
     
     private func getPrimaryScheduleName() -> String {
