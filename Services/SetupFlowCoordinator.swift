@@ -11,14 +11,14 @@ enum SetupSheet: Identifiable {
     case location
     case lunch
     
-    var id: String {
+    var id: Int {
         switch self {
-        case .district: return "district"
-        case .school: return "school"
-        case .campus: return "campus"
-        case .period: return "period"
-        case .location: return "location"
-        case .lunch: return "lunch"
+        case .district: return 1
+        case .school: return 2
+        case .campus: return 3
+        case .period: return 4          
+        case .location: return 5
+        case .lunch: return 6
         }
     }
 }
@@ -151,7 +151,7 @@ struct SetupFlowCoordinator: View {
                         var tempAssignments: [UserPeriod] = []
                         
                         // Get all periods from schedule to maintain order
-                        if let schedule = schoolDataService.currentBellSchedule {
+                        if let schedule = BellScheduleService.shared.currentBellSchedule {
                             let allPeriodIds = schedule.getPeriods().map { $0.id }
                             
                             for periodId in allPeriodIds {
@@ -336,21 +336,67 @@ struct SetupFlowCoordinator: View {
     // MARK: - Step Handlers
 
     private func handleDistrictSelection(_ districtId: String) {
+        print("🔵 handleDistrictSelection called with: \(districtId)")
         selectedDistrictId = districtId
         
-        guard let district = schoolDataService.currentDistrictData else {
+        // Load the district data
+        guard let district = schoolDataService.loadDistrict(byId: districtId) else {
+            print("❌ Failed to load district")
             currentStep = 2
             activeSheet = .school
             return
         }
         
+        print("✅ District loaded: \(district.districtName)")
+        
+        // Store district reference for later use
         let allSchools = district.allSchools
+        print("📚 Found \(allSchools.count) schools")
+        
+        // CRITICAL FIX: Update SchoolDataService selectedSchools immediately
+        if allSchools.count == 1 {
+            schoolDataService.selectedSchools = [allSchools[0]]
+            print("✅ Auto-selected single school: \(allSchools[0].name)")
+        } else if !allSchools.isEmpty {
+            // For multi-school, temporarily select first school to enable schedule lookup
+            schoolDataService.selectedSchools = [allSchools[0]]
+            print("✅ Temporarily selected first school: \(allSchools[0].name)")
+        }
+        
+        // CRITICAL FIX: Update the current schedule after loading district
+        print("🔄 Calling BellScheduleService.shared.updateCurrentSchedule()...")
+        BellScheduleService.shared.updateCurrentSchedule()
+        
+        // Check if schedule was set
+        if let schedule = BellScheduleService.shared.currentBellSchedule {
+            print("✅ Bell schedule set: \(schedule.name)")
+            print("   Periods: \(schedule.periods.count)")
+        } else {
+            print("❌ Bell schedule is nil after updateCurrentSchedule()")
+            
+            // Debug: Check what's available
+            if let bellSchedules = district.bellSchedules {
+                print("   Available bell schedules in district:")
+                for (level, schedules) in bellSchedules {
+                    print("   - Level '\(level)': \(schedules.keys.joined(separator: ", "))")
+                }
+            } else {
+                print("   ❌ No bellSchedules in district data")
+            }
+            
+            if let school = schoolDataService.selectedSchools.first {
+                let level = schoolDataService.getSchoolLevel(for: school)
+                print("   School level: \(level ?? "nil")")
+            }
+        }
         
         // Auto-select if single school
         if allSchools.count == 1 {
             let schoolId = allSchools[0].id
+            print("🔄 Auto-selecting single school, calling handleSchoolSelection...")
             handleSchoolSelection([schoolId])
         } else {
+            print("🔄 Multiple schools, showing school selection...")
             currentStep = 2
             activeSheet = .school
         }
@@ -423,6 +469,23 @@ struct SetupFlowCoordinator: View {
         
         // Determine what to do based on campus change pattern
         switch (oldCampusCount, newCampusCount) {
+        case (0, 1):
+            // Case 0: Fresh selection of single campus (no old state)
+            // Auto-assign all periods to this campus
+            if !selectedPeriodIds.isEmpty {
+                let newCampus = campusIds[0]
+                locationAssignments = [:]
+                for periodId in selectedPeriodIds {
+                    locationAssignments[periodId] = newCampus
+                }
+            }
+            
+        case (0, let n) where n > 1:
+            // Case 0b: Fresh selection of multiple campuses (no old state)
+            // Clear assignments - user must assign periods to specific campuses
+            locationAssignments = [:]
+            selectedLunches = [:]
+            
         case (1, 1):
             // Case 1: Single to different single campus
             if oldCampusSet != newCampusSet {
@@ -430,17 +493,12 @@ struct SetupFlowCoordinator: View {
                 for periodId in selectedPeriodIds {
                     locationAssignments[periodId] = newCampus
                 }
-            } else {
-            }
-            // Clear lunch (campus changed or might have changed)
-            if oldCampusSet != newCampusSet {
+                // Clear lunch (campus changed)
                 selectedLunches = [:]
                 var profile = UserProfileService.shared.currentProfile
                 profile.selectedLunches = [:]
                 UserProfileService.shared.currentProfile = profile
                 UserProfileService.shared.saveProfile()
-                
-            
             }
             
         case (1, let n) where n > 1:
@@ -487,7 +545,11 @@ struct SetupFlowCoordinator: View {
             UserProfileService.shared.saveProfile()
             
         default:
-            print("\nWhat should be put here?\n")
+            // This should never happen, but handle it gracefully
+            print("⚠️ Unexpected campus count pattern: old=\(oldCampusCount), new=\(newCampusCount)")
+            // Don't crash - just clear assignments to be safe
+            locationAssignments = [:]
+            selectedLunches = [:]
         }
         
         // Ensure SchoolDataService is updated for schedule lookup
@@ -496,7 +558,7 @@ struct SetupFlowCoordinator: View {
                 selectedSchoolIds.contains($0.id)
             }
             schoolDataService.selectedSchools = selectedSchoolObjects
-            schoolDataService.updateCurrentSchedule()
+            BellScheduleService.shared.updateCurrentSchedule()
         }
         
         // Proceed to period selection
@@ -536,7 +598,6 @@ struct SetupFlowCoordinator: View {
     // MARK: - Flow Completion
 
     private func completeFlow() {
-        saveToUserDefaults()
         updateUserProfile()
         currentStep = 7
         
@@ -560,10 +621,6 @@ struct SetupFlowCoordinator: View {
     }
     
     // MARK: - Persistence
-    
-    private func saveToUserDefaults() {
-        // NOTE: This is kept for backward compatibility, but UserProfile is the primary storage
-    }
     
     private func updateUserProfile() {
         // 1. Update district
@@ -616,8 +673,176 @@ struct SetupFlowCoordinator: View {
         
         userProfileService.updatePeriodAssignments(userPeriods)
         
-        // 5. Mark initial setup as complete
+        // 5. Generate and save teaching classes based on lunch engine output
+        let teachingClasses = generateTeachingClasses()
+        userProfileService.updateTeachingClasses(teachingClasses)
+
+        // Also update UserPeriod classSectionIds to link to teaching classes
+        var updatedPeriods = userPeriods
+        for teachingClass in teachingClasses {
+            for periodId in teachingClass.constituentPeriods {
+                if let index = updatedPeriods.firstIndex(where: { $0.periodId == periodId }) {
+                    updatedPeriods[index].classSectionId = teachingClass.id
+                }
+            }
+        }
+        userProfileService.updatePeriodAssignments(updatedPeriods)
+
+        // 6. Mark initial setup as complete
         userProfileService.updateInitialSetupCompleted(true)
+    }
+    
+    // MARK: - Teaching Class Generation
+
+    private func generateTeachingClasses() -> [TeachingClass] {
+        var teachingClasses: [TeachingClass] = []
+        
+        // Get the display periods from the lunch engine
+        let displayPeriods = ScheduleService.shared.displayPeriods
+        
+        // Get the schedule to check for optional periods
+        guard let schedule = BellScheduleService.shared.currentBellSchedule else {
+            return []
+        }
+        
+        let optionalPeriods = Set(schedule.optionalPeriods ?? [])
+        
+        // Filter to only assigned, non-lunch, non-optional class periods
+        let assignedClassPeriods = displayPeriods.filter { period in
+            // Skip lunch
+            if period.isLunch { return false }
+            
+            // Skip optional periods
+            if period.isOptional { return false }
+            
+            // Get constituent period IDs
+            let periodIds: [String]
+            if period.id.contains("-") {
+                periodIds = period.id.split(separator: "-").map(String.init)
+            } else {
+                periodIds = [period.id]
+            }
+            
+            // Skip if any constituent is optional
+            if periodIds.contains(where: { optionalPeriods.contains($0) }) {
+                return false
+            }
+            
+            // Check if assigned
+            let isAssigned = periodIds.allSatisfy { periodId in
+                selectedPeriodIds.contains(periodId)
+            }
+            
+            return isAssigned
+        }
+        
+        // Group periods by linkedId (for non-adjacent periods)
+        var periodGroups: [[DisplayPeriod]] = []
+        var processedIds = Set<String>()
+        
+        for period in assignedClassPeriods {
+            if processedIds.contains(period.id) {
+                continue
+            }
+            
+            if let linkedId = period.linkedId {
+                // Find all periods with the same linkedId
+                let linkedPeriods = assignedClassPeriods.filter { $0.linkedId == linkedId }
+                periodGroups.append(linkedPeriods)
+                linkedPeriods.forEach { processedIds.insert($0.id) }
+            } else {
+                // Single period or merged period without links
+                periodGroups.append([period])
+                processedIds.insert(period.id)
+            }
+        }
+        
+        // Generate teaching classes from groups
+        var classNumber = 1
+        
+        for group in periodGroups {
+            // Get all constituent period IDs
+            var allPeriodIds: [String] = []
+            for period in group {
+                if period.id.contains("-") {
+                    allPeriodIds.append(contentsOf: period.id.split(separator: "-").map(String.init))
+                } else {
+                    allPeriodIds.append(period.id)
+                }
+            }
+            
+            // Remove duplicates while preserving order
+            var uniquePeriodIds: [String] = []
+            for id in allPeriodIds {
+                if !uniquePeriodIds.contains(id) {
+                    uniquePeriodIds.append(id)
+                }
+            }
+            
+            // Get location from the first period
+            let locationId = locationAssignments[uniquePeriodIds.first ?? ""] ?? selectedCampusIds.first ?? "unassigned"
+            
+            // Generate default class name
+            let className = "Class \(classNumber)"
+            
+            // Create the teaching class
+            let teachingClass = TeachingClass(
+                name: className,
+                constituentPeriods: uniquePeriodIds,
+                locationId: locationId
+            )
+            
+            teachingClasses.append(teachingClass)
+            classNumber += 1
+        }
+        
+        return teachingClasses
+    }
+    
+    // MARK: - Helper Methods
+
+    private func generateDefaultClassName(for periodId: String, schedule: BellSchedule) -> String {
+        // Check if this is a lunch period
+        if let period = schedule.getPeriods().first(where: { $0.id == periodId }),
+           period.isLunch {
+            return "Lunch"
+        }
+        
+        // Check if this is an optional period (like prep, planning, etc.)
+        if let optionalPeriods = schedule.optionalPeriods,
+           optionalPeriods.contains(periodId) {
+            // Use the period's display name if available
+            if let period = schedule.getPeriods().first(where: { $0.id == periodId }) {
+                return period.displayName
+            }
+            return "Prep Period"
+        }
+        
+        // Regular class period - generate numbered name
+        // Get all assigned class periods (not lunch, not optional)
+        let assignedClassPeriods = selectedPeriodIds
+            .filter { selectedId in
+                guard let period = schedule.getPeriods().first(where: { $0.id == selectedId }) else {
+                    return false
+                }
+                return !period.isLunch && !(schedule.optionalPeriods?.contains(selectedId) ?? false)
+            }
+            .sorted { first, second in
+                // Sort by numeric value if possible
+                if let firstNum = Int(first), let secondNum = Int(second) {
+                    return firstNum < secondNum
+                }
+                return first < second
+            }
+        
+        // Find this period's position in the list
+        if let index = assignedClassPeriods.firstIndex(of: periodId) {
+            let classNumber = index + 1
+            return "Class \(classNumber)"
+        }
+        
+        // Fallback
+        return "Class"
     }
     
     // MARK: - Cascade Clearing (when user makes changes)

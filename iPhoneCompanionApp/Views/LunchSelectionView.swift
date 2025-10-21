@@ -157,6 +157,13 @@ struct LunchSelectionView: View {
         userProfileService.currentProfile.selectedLunches = selections
         userProfileService.saveProfile()
         
+        // CRITICAL: Force ScheduleService to update display periods with new lunch choice
+        // This must happen BEFORE regenerateTeachingClasses() so it uses the correct periods
+        ScheduleService.shared.updateSchedule()
+        
+        // Regenerate teaching classes based on new lunch engine output
+        regenerateTeachingClasses()
+        
         // If coming from Settings (step 6), log only the lunch block
         if isFromSettings {
             // Get NEW lunch from our local state (what we just saved)
@@ -169,6 +176,159 @@ struct LunchSelectionView: View {
         
         onComplete?()
         dismiss()
+    }
+
+    // MARK: - Teaching Class Regeneration
+
+    private func regenerateTeachingClasses() {
+        // Get the NEW display periods from lunch engine
+        let displayPeriods = ScheduleService.shared.displayPeriods
+        
+        // Get existing teaching classes (to preserve UUIDs and names)
+        var existingClasses = userProfileService.currentProfile.teachingClasses
+        
+        // Filter to only assigned, non-lunch, non-optional class periods
+        let assignedClassPeriods = displayPeriods.filter { period in
+            // Skip lunch
+            if period.isLunch { return false }
+            
+            // Skip optional periods
+            if period.isOptional { return false }
+            
+            // Check if any constituent period is assigned
+            let periodIds: [String]
+            if period.id.contains("-") {
+                // Handle both "lunch-5" and "4-6" formats
+                let components = period.id.split(separator: "-").map(String.init)
+                
+                // If first component is "lunch", extract the actual period ID
+                if components.first == "lunch" {
+                    periodIds = Array(components.dropFirst())
+                } else {
+                    periodIds = components
+                }
+            } else {
+                periodIds = [period.id]
+            }
+            
+            let isAssigned = periodIds.contains { periodId in
+                userProfileService.currentProfile.periodAssignments
+                    .first(where: { $0.periodId == periodId })?.isAssigned ?? false
+            }
+            
+            return isAssigned
+        }
+        
+        // Group periods by linkedId (for split classes) or by their own ID
+        var periodGroups: [String: [DisplayPeriod]] = [:]
+        
+        for period in assignedClassPeriods {
+            let groupKey: String
+            
+            if let linkedId = period.linkedId {
+                // Use linkedId for split classes (e.g., "4-6" links Period 4 and Period 6)
+                groupKey = linkedId
+            } else if period.id.contains("-") {
+                // Adjacent periods already merged (e.g., "5-6" or "7-8")
+                groupKey = period.id
+            } else {
+                // Single period
+                groupKey = period.id
+            }
+            
+            if periodGroups[groupKey] == nil {
+                periodGroups[groupKey] = []
+            }
+            periodGroups[groupKey]?.append(period)
+        }
+        
+        // Create/update teaching classes for each group
+        var updatedClasses: [TeachingClass] = []
+        var usedClassIds = Set<UUID>()
+        
+        // Create a map of periodId to existing class for matching
+        let periodToClassMap: [String: TeachingClass] = {
+            var map: [String: TeachingClass] = [:]
+            for existingClass in existingClasses {
+                for periodId in existingClass.constituentPeriods {
+                    map[periodId] = existingClass
+                }
+            }
+            return map
+        }()
+        
+        for (_, periods) in periodGroups.sorted(by: { $0.key < $1.key }) {
+            // Extract all unique period IDs from this group
+            var uniquePeriodIds: [String] = []
+            for period in periods {
+                if period.id.contains("-") {
+                    // Handle both "lunch-5" and "4-6" formats
+                    let components = period.id.split(separator: "-").map(String.init)
+                    
+                    // If first component is "lunch", extract the actual period ID
+                    if components.first == "lunch" {
+                        uniquePeriodIds.append(contentsOf: Array(components.dropFirst()))
+                    } else {
+                        uniquePeriodIds.append(contentsOf: components)
+                    }
+                } else {
+                    uniquePeriodIds.append(period.id)
+                }
+            }
+            
+            // Remove duplicates and sort
+            uniquePeriodIds = Array(Set(uniquePeriodIds)).sorted()
+            
+            // Try to find existing class that matches these periods
+            var matchedClass: TeachingClass?
+            for periodId in uniquePeriodIds {
+                if let existingClass = periodToClassMap[periodId],
+                   !usedClassIds.contains(existingClass.id) {
+                    matchedClass = existingClass
+                    break
+                }
+            }
+            
+            if var teachingClass = matchedClass {
+                // Update the constituent periods
+                teachingClass.constituentPeriods = uniquePeriodIds
+                updatedClasses.append(teachingClass)
+                usedClassIds.insert(teachingClass.id)
+            } else {
+                // This shouldn't happen, but create a new class if needed
+                let locationId = userProfileService.currentProfile.periodAssignments
+                    .first(where: { $0.periodId == uniquePeriodIds.first })?.locationId ?? ""
+                
+                let newClass = TeachingClass(
+                    name: "Class \(updatedClasses.count + 1)",
+                    constituentPeriods: uniquePeriodIds,
+                    locationId: locationId
+                )
+                updatedClasses.append(newClass)
+            }
+        }
+        
+        // Update period assignments to link to the correct classes
+        var updatedPeriods = userProfileService.currentProfile.periodAssignments
+        for teachingClass in updatedClasses {
+            for periodId in teachingClass.constituentPeriods {
+                if let index = updatedPeriods.firstIndex(where: { $0.periodId == periodId }) {
+                    updatedPeriods[index].classSectionId = teachingClass.id
+                }
+            }
+        }
+        
+        // Clear classSectionId for periods no longer in any class
+        let allClassPeriods = Set(updatedClasses.flatMap { $0.constituentPeriods })
+        for index in updatedPeriods.indices {
+            if !allClassPeriods.contains(updatedPeriods[index].periodId) {
+                updatedPeriods[index].classSectionId = nil
+            }
+        }
+        
+        // Save everything
+        userProfileService.updateTeachingClasses(updatedClasses)
+        userProfileService.updatePeriodAssignments(updatedPeriods)
     }
     
     private func getPrimaryScheduleName() -> String {

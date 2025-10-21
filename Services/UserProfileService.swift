@@ -122,6 +122,11 @@ class UserProfileService: ObservableObject {
         debouncedSave()
     }
     
+    func updateTeachingClasses(_ classes: [TeachingClass]) {
+        currentProfile.teachingClasses = classes
+        saveProfile()
+    }
+    
     func updateInitialSetupCompleted(_ completed: Bool) {
         currentProfile.updateInitialSetupCompleted(completed)
         saveProfile()

@@ -37,7 +37,7 @@ class BellScheduleTimeManager: ObservableObject {
         // Check if we're using SchoolDataService or ScheduleService
         // This might be the issue - it could be calling the wrong service
         
-        guard let schedule = SchoolDataService.shared.currentBellSchedule else {
+        guard let schedule = BellScheduleService.shared.currentBellSchedule else {
             print("DEBUG BellScheduleTimeManager: No schedule from SchoolDataService")
             
             // ScheduleService updates automatically, no need to call it here

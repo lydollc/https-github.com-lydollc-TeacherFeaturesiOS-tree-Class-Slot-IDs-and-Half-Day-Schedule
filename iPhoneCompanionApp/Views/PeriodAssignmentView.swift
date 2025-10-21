@@ -65,7 +65,7 @@ struct PeriodAssignmentView: View {
     private func loadAssignmentContext() {
         assignmentContext = AssignmentContext.build(
             selectedSchools: schoolDataService.selectedSchools,
-            currentSchedule: schoolDataService.getPrimaryScheduleForPeriodAssignmentView()
+            currentSchedule: BellScheduleService.shared.getPrimaryScheduleForPeriodAssignmentView()
         )
         
         if let context = assignmentContext {
@@ -81,7 +81,7 @@ struct PeriodAssignmentView: View {
     }
     
     private func getOptionalPeriodIds(from context: AssignmentContext) -> [String] {
-        guard let primarySchedule = schoolDataService.getPrimaryScheduleForPeriodAssignmentView() else { 
+        guard let primarySchedule = BellScheduleService.shared.getPrimaryScheduleForPeriodAssignmentView() else { 
             return [] 
         }
         return primarySchedule.optionalPeriods ?? []
@@ -156,7 +156,7 @@ struct PeriodListView: View {
     }
     
     private var optionalPeriodIds: Set<String> {
-        guard let primarySchedule = schoolDataService.getPrimaryScheduleForPeriodAssignmentView() else {
+        guard let primarySchedule = BellScheduleService.shared.getPrimaryScheduleForPeriodAssignmentView() else {
             return Set()
         }
         return Set(primarySchedule.optionalPeriods ?? [])
@@ -260,7 +260,7 @@ struct PeriodAssignmentRow: View {
     }
     
     private var isOptional: Bool {
-        guard let primarySchedule = schoolDataService.getPrimaryScheduleForPeriodAssignmentView() else {
+        guard let primarySchedule = BellScheduleService.shared.getPrimaryScheduleForPeriodAssignmentView() else {
             return false
         }
         let optionalPeriods = Set(primarySchedule.optionalPeriods ?? [])

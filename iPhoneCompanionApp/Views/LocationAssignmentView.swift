@@ -54,7 +54,7 @@ struct LocationAssignmentView: View {
     }
     
     private func getPeriodName(for periodId: String) -> String {
-        if let schedule = schoolDataService.currentBellSchedule,
+        if let schedule = BellScheduleService.shared.currentBellSchedule,
            let period = schedule.periods.first(where: { $0.period == periodId }) {
             return period.name
         }
@@ -215,7 +215,7 @@ struct LocationAssignmentView: View {
     
     private func arePeriodsConsecutive(_ period1: String, _ period2: String) -> Bool {
         // Get the schedule to check if periods are actually consecutive
-        guard let schedule = schoolDataService.currentBellSchedule else {
+        guard let schedule = BellScheduleService.shared.currentBellSchedule else {
             return false
         }
         

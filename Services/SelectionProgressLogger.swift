@@ -61,7 +61,7 @@ class SelectionProgressLogger {
     }
     
     private func hasOptionalPeriods() -> Bool {
-        guard let schedule = SchoolDataService.shared.currentBellSchedule,
+        guard let schedule = BellScheduleService.shared.currentBellSchedule,
               let optionalPeriods = schedule.optionalPeriods,
               !optionalPeriods.isEmpty else {
             return false
@@ -70,7 +70,7 @@ class SelectionProgressLogger {
     }
     
     private func getOptionalPeriodName() -> String {
-        guard let schedule = SchoolDataService.shared.currentBellSchedule,
+        guard let schedule = BellScheduleService.shared.currentBellSchedule,
               let optionalPeriods = schedule.optionalPeriods,
               let firstOptionalId = optionalPeriods.first else {
             return "optional period"

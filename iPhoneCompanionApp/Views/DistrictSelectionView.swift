@@ -97,6 +97,28 @@ struct DistrictSelectionView: View {
     }
 }
 
+// MARK: - State Section View
+private struct StateSectionView: View {
+    let state: String
+    let districts: [DistrictIndex]
+    let selectedDistrictId: String
+    let onDistrictTap: (String) -> Void
+    
+    var body: some View {
+        Section(header: Text(state)) {
+            ForEach(districts, id: \.id) { district in
+                DistrictTestRow(
+                    district: district,
+                    isSelected: selectedDistrictId == district.id,
+                    onTap: {
+                        onDistrictTap(district.id)
+                    }
+                )
+            }
+        }
+    }
+}
+
 // MARK: - Simplified District Selection for Testing
 
 struct TestableDistrictSelectionView: View {
@@ -133,17 +155,14 @@ struct TestableDistrictSelectionView: View {
                 } else {
                     List {
                         ForEach(filteredStates, id: \.self) { state in
-                            Section(header: Text(state)) {
-                                ForEach(districtsForState(state), id: \.id) { district in
-                                    DistrictTestRow(
-                                        district: district,
-                                        isSelected: selectedDistrictId == district.id,
-                                        onTap: {
-                                            selectedDistrictId = district.id
-                                        }
-                                    )
+                            StateSectionView(
+                                state: state,
+                                districts: districtsForState(state),
+                                selectedDistrictId: selectedDistrictId,
+                                onDistrictTap: { districtId in
+                                    selectedDistrictId = districtId
                                 }
-                            }
+                            )
                         }
                     }
                     .listStyle(InsetGroupedListStyle())
@@ -176,13 +195,13 @@ struct TestableDistrictSelectionView: View {
     
     // MARK: - Data
     
-    private var allDistricts: [AvailableDistrict] {
-        let grouped = schoolDataService.getAvailableDistricts()
+    private var allDistricts: [DistrictIndex] {
+        let grouped = schoolDataService.getDistrictsByState()
         return grouped.values.flatMap { $0 }
     }
     
-    private var groupedDistricts: [String: [AvailableDistrict]] {
-        schoolDataService.getAvailableDistricts()
+    private var groupedDistricts: [String: [DistrictIndex]] {
+        schoolDataService.getDistrictsByState()
     }
     
     private var filteredStates: [String] {
@@ -197,7 +216,7 @@ struct TestableDistrictSelectionView: View {
         }.sorted()
     }
     
-    private func districtsForState(_ state: String) -> [AvailableDistrict] {
+    private func districtsForState(_ state: String) -> [DistrictIndex] {
         let districts = groupedDistricts[state] ?? []
         
         if searchText.isEmpty {
@@ -233,7 +252,7 @@ struct TestableDistrictSelectionView: View {
 // MARK: - Simple District Row for Testing
 
 struct DistrictTestRow: View {
-    let district: AvailableDistrict
+    let district: DistrictIndex
     let isSelected: Bool
     let onTap: () -> Void
     

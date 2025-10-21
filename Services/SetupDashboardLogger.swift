@@ -23,20 +23,24 @@ class SetupDashboardLogger {
         
         // MARK: - Focused Lunch Logging
         
-        /// Logs ONLY the lunch block - use when user changes lunch from Settings
-        func logLunchBlockOnly(oldLunchId: String?, newLunchId: String?) {
-            print("")
-            print("🍽️  LUNCH PERIOD UPDATE")
-            if let old = oldLunchId, let new = newLunchId {
-                print("   🔄 Period \(old) → Period \(new)")
-            }
-            print("============================================================")
-            
-            logLunchBlock()
-            
-            print("============================================================")
-            print("")
+        /// Logs the periods when ONLY the lunch period has been changed from Settings
+    func logLunchBlockOnly(oldLunchId: String?, newLunchId: String?) {
+        print("")
+        print("🍽️  LUNCH PERIOD UPDATE")
+        if let old = oldLunchId, let new = newLunchId {
+            print("   🔄 Period \(old) → Period \(new)")
         }
+        print("============================================================")
+        
+        // Show the FULL schedule with classes (not just lunch block)
+        logPeriodSummary()
+        
+        print("")
+        print("   🍽️ Lunch: Period \(newLunchId ?? "Unknown")")
+        
+        print("============================================================")
+        print("")
+    }
         
     private func logLunchBlock() {
         let profile = userProfileService.currentProfile
@@ -57,6 +61,30 @@ class SetupDashboardLogger {
         
         for period in lunchBlock {
             printPeriod(period, assignments: assignments, indent: "      ")
+        }
+    }
+    
+    private func validateLunchBlockIntegrity() {
+        let displayPeriods = ScheduleService.shared.displayPeriods
+        let assignments = userProfileService.currentProfile.periodAssignments
+        
+        print("   🔍 Validating merged period integrity...")
+        
+        var hasIssues = false
+        for period in displayPeriods where period.id.contains("-") {
+            let parts = period.id.split(separator: "-").map(String.init)
+            let locations = parts.compactMap { id in
+                assignments.first(where: { $0.periodId == id })?.locationId
+            }
+            
+            if Set(locations).count > 1 {
+                print("   ⚠️  \(period.displayName): mismatched locations \(locations)")
+                hasIssues = true
+            }
+        }
+        
+        if !hasIssues {
+            print("   ✅ All merged periods have consistent locations")
         }
     }
     
@@ -181,24 +209,21 @@ class SetupDashboardLogger {
     
     // MARK: - UPDATED: Fixed Period Summary Method
 
-    // Updated logPeriodSummary() method for SetupDashboardLogger.swift
-    // Replace your existing logPeriodSummary() method with this
-
     private func logPeriodSummary() {
         let profile = userProfileService.currentProfile
         let assignments = profile.periodAssignments
+        let classes = profile.teachingClasses
         
         if assignments.isEmpty {
-            print("📍 DEBUG: teachingPeriods = \(UserDefaults.standard.dictionary(forKey: "teachingPeriods") ?? [:])")
-            print("   🕐 Period Assignments: None")
+            print("   📅 Period Assignments: None")
             return
         }
         
-        // Use display periods from ScheduleService (after lunch engine processing)
+        // Get display periods from ScheduleService (after lunch engine processing)
         let displayPeriods = ScheduleService.shared.displayPeriods
         
         if displayPeriods.isEmpty {
-            print("   🕐 Period Assignments: No schedule loaded")
+            print("   📅 Period Assignments: No schedule loaded")
             return
         }
         
@@ -208,9 +233,9 @@ class SetupDashboardLogger {
         // Print header with engine info
         print("")
         if let engine = lunchEngine {
-            print("   📅 SCHEDULE (\(engine) engine):")
+            print("   📅 SCHEDULE & CLASSES (\(engine) engine):")
         } else {
-            print("   📅 SCHEDULE:")
+            print("   📅 SCHEDULE & CLASSES:")
         }
         print("")
         
@@ -221,7 +246,7 @@ class SetupDashboardLogger {
         if !preLunch.isEmpty {
             print("   Pre-Lunch Periods:")
             for period in preLunch {
-                printPeriod(period, assignments: assignments, indent: "      ")
+                printPeriodWithClass(period, assignments: assignments, classes: classes, indent: "      ")
             }
             print("")
         }
@@ -230,7 +255,7 @@ class SetupDashboardLogger {
         if !lunchBlock.isEmpty {
             print("   Lunch Block:")
             for period in lunchBlock {
-                printPeriod(period, assignments: assignments, indent: "      ")
+                printPeriodWithClass(period, assignments: assignments, classes: classes, indent: "      ")
             }
             print("")
         }
@@ -239,7 +264,7 @@ class SetupDashboardLogger {
         if !postLunch.isEmpty {
             print("   Post-Lunch Periods:")
             for period in postLunch {
-                printPeriod(period, assignments: assignments, indent: "      ")
+                printPeriodWithClass(period, assignments: assignments, classes: classes, indent: "      ")
             }
         }
     }
@@ -286,30 +311,33 @@ class SetupDashboardLogger {
         var lunchBlock: [DisplayPeriod] = []
         var postLunch: [DisplayPeriod] = []
         
-        // Find the first lunch-related period (lunch itself or merged period containing lunch periods)
+        // Find the first and last lunch-related period
+        // Lunch-related = isLunch OR has linkedId OR is a merged period with "-" in ID
         let firstLunchIndex = periods.firstIndex { period in
             period.isLunch ||
-            period.id.contains("-") && period.id.split(separator: "-").contains(where: { isLunchPeriodId(String($0)) })
+            period.linkedId != nil ||
+            (period.id.contains("-") && !period.id.starts(with: "lunch"))
         }
         
-        // Find the last lunch-related period
         let lastLunchIndex = periods.lastIndex { period in
             period.isLunch ||
-            period.id.contains("-") && period.id.split(separator: "-").contains(where: { isLunchPeriodId(String($0)) })
+            period.linkedId != nil ||
+            (period.id.contains("-") && !period.id.starts(with: "lunch"))
         }
         
+        // If no lunch block found, all periods are pre-lunch
+        guard let firstLunch = firstLunchIndex, let lastLunch = lastLunchIndex else {
+            return (periods, [], [])
+        }
+        
+        // Split into three sections based on the lunch block range
         for (index, period) in periods.enumerated() {
-            if let firstLunch = firstLunchIndex, let lastLunch = lastLunchIndex {
-                if index < firstLunch {
-                    preLunch.append(period)
-                } else if index >= firstLunch && index <= lastLunch {
-                    lunchBlock.append(period)
-                } else {
-                    postLunch.append(period)
-                }
-            } else {
-                // No lunch periods found - all periods go to pre-lunch
+            if index < firstLunch {
                 preLunch.append(period)
+            } else if index >= firstLunch && index <= lastLunch {
+                lunchBlock.append(period)
+            } else {
+                postLunch.append(period)
             }
         }
         
@@ -476,6 +504,84 @@ class SetupDashboardLogger {
         print("✅ Setup Complete")
     }
     
+    private func printPeriodWithClass(_ period: DisplayPeriod, assignments: [UserPeriod], classes: [TeachingClass], indent: String) {
+        // Get constituent period IDs
+        let periodIds: [String]
+        if period.id.contains("-") {
+            // Handle both "lunch-5" and "4-6" formats
+            let components = period.id.split(separator: "-").map(String.init)
+            
+            // If first component is "lunch", extract the actual period ID
+            if components.first == "lunch" {
+                periodIds = Array(components.dropFirst())
+            } else {
+                periodIds = components
+            }
+        } else {
+            periodIds = [period.id]
+        }
+        
+        // Check if ALL constituent periods are assigned
+        let allAssigned = periodIds.allSatisfy { id in
+            assignments.first(where: { $0.periodId == id })?.isAssigned ?? false
+        }
+        
+        let checkmark = allAssigned ? "✅" : "❌"
+        
+        // Get location (from first assigned period)
+        let location: String
+        if let firstAssignedId = periodIds.first(where: { id in
+            assignments.first(where: { $0.periodId == id })?.isAssigned ?? false
+        }),
+           let locationId = assignments.first(where: { $0.periodId == firstAssignedId })?.locationId {
+            location = getLocationDisplayName(locationId)
+        } else {
+            location = "Not assigned"
+        }
+        
+        // Find matching teaching class - CHECK BOTH direct match AND linkedId match
+        let matchingClass = classes.first { teachingClass in
+            // Direct match: constituent periods exactly match this period's IDs
+            if Set(teachingClass.constituentPeriods) == Set(periodIds) {
+                return true
+            }
+            
+            // LinkedId match: this period is part of a split class
+            if let linkedId = period.linkedId {
+                // Extract the period IDs from the linkedId (e.g., "4-6" -> ["4", "6"])
+                let linkedPeriodIds = linkedId.split(separator: "-").map(String.init)
+                
+                // Check if the teaching class contains these linked periods
+                if Set(teachingClass.constituentPeriods) == Set(linkedPeriodIds) {
+                    return true
+                }
+            }
+            
+            return false
+        }
+        
+        // Build the output line
+        var output = "\(indent)\(checkmark) "
+        
+        if period.isLunch {
+            // Format: ✅ Period 5: WCCHS → 🍽️ Lunch
+            if let lunchPeriodId = periodIds.first {
+                output += "Period \(lunchPeriodId): \(location) → 🍽️ Lunch"
+            } else {
+                output += "\(period.displayName): \(location) → 🍽️ Lunch"
+            }
+        } else {
+            output += "\(period.displayName): \(location)"
+            
+            // Add class name if there's a matching class
+            if let teachingClass = matchingClass {
+                output += " → \(teachingClass.name)"
+            }
+        }
+        
+        print(output)
+    }
+    
     // MARK: - Formatting Helpers
     
     private func printHeader(context: String, changedItem: String? = nil) {
@@ -513,7 +619,7 @@ class SetupDashboardLogger {
     }
     
     private func hasOptionalPeriods() -> Bool {
-        guard let schedule = schoolDataService.currentBellSchedule,
+        guard let schedule = BellScheduleService.shared.currentBellSchedule,
               let optionalPeriods = schedule.optionalPeriods,
               !optionalPeriods.isEmpty else {
             return false
@@ -522,7 +628,7 @@ class SetupDashboardLogger {
     }
     
     private func getOptionalPeriodName() -> String {
-        guard let schedule = schoolDataService.currentBellSchedule,
+        guard let schedule = BellScheduleService.shared.currentBellSchedule,
               let optionalPeriods = schedule.optionalPeriods,
               let firstOptionalId = optionalPeriods.first else {
             return "optional period"
@@ -553,7 +659,7 @@ class SetupDashboardLogger {
     }
     
     private func getPeriodDisplayName(_ periodId: String) -> String {
-        if let schedule = schoolDataService.currentBellSchedule,
+        if let schedule = BellScheduleService.shared.currentBellSchedule,
            let period = schedule.getPeriods().first(where: { $0.id == periodId }) {
             return period.displayName
         }

@@ -170,7 +170,10 @@ extension WaveSplitLunchEngine {
             
             // Extract optional display name and linked ID
             let displayName = segment.count > 2 ? segment[2] as? String : nil
-            let linkedId = segment.count > 3 ? segment[3] as? String : nil
+            let linkedId: String? = {
+                guard segment.count > 3, let rawId = segment[3] as? String else { return nil }
+                return rawId.replacingOccurrences(of: "/", with: "-")
+            }()
             
             // Get the actual period objects
             let segmentPeriods = allPeriods.filter { periodIds.contains($0.id) }
@@ -185,7 +188,8 @@ extension WaveSplitLunchEngine {
                         startTime: lunchPeriod.startTime,
                         endTime: lunchPeriod.endTime,
                         isLunch: true,
-                        isOptional: false
+                        isOptional: false,
+                        linkedId: nil
                     ))
                 }
             } else if type == "class" {
@@ -193,12 +197,13 @@ extension WaveSplitLunchEngine {
                     // Single period (might be split)
                     let period = segmentPeriods[0]
                     blockResult.append(DisplayPeriod(
-                        id: linkedId != nil ? "\(period.id)-linked-\(linkedId!)" : period.id,
+                        id: period.id,
                         displayName: displayName ?? period.displayName,
                         startTime: period.startTime,
                         endTime: period.endTime,
                         isLunch: false,
-                        isOptional: false
+                        isOptional: false,
+                        linkedId: linkedId
                     ))
                 } else if segmentPeriods.count > 1 {
                     // Multiple contiguous periods - merge them
@@ -215,7 +220,8 @@ extension WaveSplitLunchEngine {
                             startTime: first.startTime,
                             endTime: last.endTime,
                             isLunch: false,
-                            isOptional: false
+                            isOptional: false,
+                            linkedId: nil
                         ))
                     }
                 }
@@ -236,7 +242,8 @@ extension BellPeriod {
             startTime: self.startTime,
             endTime: self.endTime,
             isLunch: self.isLunch,
-            isOptional: self.isOptional
+            isOptional: self.isOptional,
+            linkedId: nil
         )
     }
 }

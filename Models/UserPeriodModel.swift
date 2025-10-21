@@ -13,6 +13,7 @@ struct UserPeriod: Codable, Identifiable, Equatable {
     var className: String?     // "AP Chemistry" (future feature)
     var roomNumber: String?     // "Room 205" (future feature)
     var notes: String?          // "Prep period" (future feature)
+    var classSectionId: UUID?
     
     // MARK: - Initializers
     

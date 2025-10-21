@@ -12,6 +12,7 @@ struct UserProfile: Codable, Equatable {
     var selectedLunch: String
     var hasCompletedInitialSetup: Bool
     var manualScheduleOverride: String?
+    var teachingClasses: [TeachingClass] = []
     
     // Multiple lunch selections by group
     var selectedLunches: [String: String] = [:]

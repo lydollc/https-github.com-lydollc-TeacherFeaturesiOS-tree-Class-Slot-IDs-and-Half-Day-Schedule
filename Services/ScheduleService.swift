@@ -16,7 +16,7 @@ class ScheduleService: ObservableObject {
     
     // Computed properties
     var currentScheduleName: String {
-        schoolDataService.currentBellSchedule?.name ?? "Schedule"
+        BellScheduleService.shared.currentBellSchedule?.name ?? "Schedule"
     }
     
     var currentSchool: School? {
@@ -34,7 +34,7 @@ class ScheduleService: ObservableObject {
         }
         
         // Listen for changes from SchoolDataService
-        schoolDataService.$currentBellSchedule
+        BellScheduleService.shared.$currentBellSchedule
             .sink { [weak self] _ in
                 self?.updateDisplay()
             }
@@ -73,7 +73,7 @@ class ScheduleService: ObservableObject {
     private func updateDisplay() {
         guard let district = schoolDataService.currentDistrictData,
               let _ = schoolDataService.primarySchool,
-              let schedule = schoolDataService.currentBellSchedule else {
+              let schedule = BellScheduleService.shared.currentBellSchedule else {
             displayPeriods = []
             return
         }
@@ -109,9 +109,11 @@ class ScheduleService: ObservableObject {
         let userLunchChoice = getUserLunchChoiceForSchedule(schedule)
         
         // Route to appropriate engine based on type
+        let processed: [DisplayPeriod]
+        
         switch engineType.lowercased() {
         case "wavesplit":
-            return WaveSplitLunchEngine.processLunch(
+            processed = WaveSplitLunchEngine.processLunch(
                 periods: periods,
                 userLunchChoice: userLunchChoice,
                 lunchConfig: lunchConfig,
@@ -120,20 +122,22 @@ class ScheduleService: ObservableObject {
             
         case "simple":
             // TODO: Implement SimpleLunchEngine processing
-            return periods.map { $0.toDisplayPeriod() }
+            processed = periods.map { $0.toDisplayPeriod() }
             
         case "bookend":
             // TODO: Implement BookendLunchEngine processing
-            return periods.map { $0.toDisplayPeriod() }
+            processed = periods.map { $0.toDisplayPeriod() }
             
         case "staggered":
             // TODO: Implement StaggeredLunchEngine processing
-            return periods.map { $0.toDisplayPeriod() }
+            processed = periods.map { $0.toDisplayPeriod() }
             
         default:
             print("Unknown lunch engine type: \(engineType)")
-            return periods.map { $0.toDisplayPeriod() }
+            processed = periods.map { $0.toDisplayPeriod() }
         }
+        
+        return processed
     }
     
     // MARK: - Helper Methods

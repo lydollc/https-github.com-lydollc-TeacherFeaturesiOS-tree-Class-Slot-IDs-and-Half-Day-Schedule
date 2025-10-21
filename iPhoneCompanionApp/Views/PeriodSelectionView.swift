@@ -99,7 +99,7 @@ struct PeriodSelectionView: View {
     }
     
     private func loadPeriods() {
-        guard let schedule = schoolDataService.currentBellSchedule else {
+        guard let schedule = BellScheduleService.shared.currentBellSchedule else {
             print("⚠️ No bell schedule available")
             return
         }

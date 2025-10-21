@@ -1,4 +1,5 @@
 // TeacherFeaturesApp.swift
+// CLEAN: No setup needed - AppCoordinator.shared initialization handles it
 
 import SwiftUI
 import Combine
@@ -7,9 +8,11 @@ import Combine
 struct TeacherFeaturesApp: App {
     @StateObject private var scheduleService = ScheduleService.shared
     
+    // Trigger AppCoordinator initialization by accessing it
     init() {
-        // Setup dependency injection BEFORE anything else (synchronously)
-        AppCoordinator.shared.setupDependencies()
+        // This line ensures AppCoordinator.shared is initialized before any views
+        // The initialization will run performInitialSetup() automatically
+        _ = AppCoordinator.shared
     }
     
     var body: some Scene {

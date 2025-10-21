@@ -1,14 +1,18 @@
-// AppCoordinator.swift - Dependency injection setup
-// UPDATED: Added school selection restoration after dashboard logging
+// AppCoordinator.swift
+// ROBUST FIX: Run setup during singleton initialization, before SwiftUI views exist
 
 import Foundation
 
 class AppCoordinator {
-    static let shared = AppCoordinator()
+    static let shared: AppCoordinator = {
+        let coordinator = AppCoordinator()
+        coordinator.performInitialSetup()
+        return coordinator
+    }()
     
     private init() {}
-
-    func setupDependencies() {
+    
+    private func performInitialSetup() {
         // Initialize SchoolDataService first
         let schoolDataService = SchoolDataService.shared
         
@@ -32,14 +36,12 @@ class AppCoordinator {
                 // STEP 2: Initialize working state with restored selections
                 initializeWorkingState()
                 
-                // STEP 3: Dashboard logging (shows state AFTER restoration) - MOVED HERE
+                // STEP 3: Dashboard logging (shows state AFTER restoration)
                 if profile.hasCompletedInitialSetup {
                     SetupDashboardLogger.shared.logFullDashboard(context: "APP_LAUNCH")
                 }
-                
-                
             } else {
-                print("âŒ Failed to load district data for \(profile.districtId)")
+                print("❌ Failed to load district data for \(profile.districtId)")
                 // Clear invalid district
                 UserProfileService.shared.updateDistrict("")
             }
@@ -64,23 +66,23 @@ class AppCoordinator {
             
             if !matchedSchools.isEmpty {
                 schoolDataService.selectedSchools = matchedSchools
-                print("✅ Restored \(matchedSchools.count) schools from profile:")
+                print("✅ Restored \(matchedSchools.count) schools from profile")
                 
                 // Also restore campus selections if any
                 let campusIds = userProfileService.selectedCampuses
                 if !campusIds.isEmpty {
                 }
             } else {
-                print("⚠️ No schools matched saved IDs \(schoolIds)")
+                print("⚠️ No schools matched saved IDs \(schoolIds)")
                 print("   Available schools:")
                 for school in allSchools {
                     print("   • \(school.name) (id: '\(school.id)')")
                 }
             }
         } else if schoolIds.isEmpty {
-            print("ℹ️  No school selections to restore")
+            print("ℹ️ No school selections to restore")
         } else {
-            print("âŒ Cannot restore - no district data available")
+            print("❌ Cannot restore - no district data available")
         }
     }
     
@@ -92,9 +94,7 @@ class AppCoordinator {
         schoolDataService.autoAssignCampuses([])
         
         // Initialize current bell schedule
-        schoolDataService.updateCurrentSchedule()
-        
-        print("✅ Working state initialization complete")
+        BellScheduleService.shared.updateCurrentSchedule()
     }
     
     // MARK: - Setup Flow Support

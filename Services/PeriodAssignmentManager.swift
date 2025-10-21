@@ -228,13 +228,13 @@ class PeriodAssignmentManager: ObservableObject {
     }
     
     private func getBellPeriods() -> [BellPeriod] {
-        let schoolDataService = SchoolDataService.shared
-        return schoolDataService.currentBellSchedule?.getPeriods() ?? []
+        _ = SchoolDataService.shared
+        return BellScheduleService.shared.currentBellSchedule?.getPeriods() ?? []
     }
     
     private func getOptionalPeriodIds() -> [String] {
-        let schoolDataService = SchoolDataService.shared
-        guard let primarySchedule = schoolDataService.getPrimaryScheduleForPeriodAssignmentView() else {
+        _ = SchoolDataService.shared
+        guard let primarySchedule = BellScheduleService.shared.getPrimaryScheduleForPeriodAssignmentView() else {
             return []
         }
         return primarySchedule.optionalPeriods ?? []

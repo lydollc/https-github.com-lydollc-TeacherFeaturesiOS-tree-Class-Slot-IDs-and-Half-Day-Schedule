@@ -20,6 +20,12 @@
 		444B84FA2EA5E5EF003A8617 /* SimpleLunchEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 448DAF372E9B651400C2CABB /* SimpleLunchEngine.swift */; };
 		444B84FB2EA5E5FC003A8617 /* StaggeredLunchEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 448DAF3D2E9B657400C2CABB /* StaggeredLunchEngine.swift */; };
 		444B84FD2EA5E607003A8617 /* BookendLunchEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 448DAF392E9B653D00C2CABB /* BookendLunchEngine.swift */; };
+		444B84FF2EA70B9C003A8617 /* TeachingClassModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 444B84FE2EA70B9C003A8617 /* TeachingClassModel.swift */; };
+		444B85012EA71B85003A8617 /* BellScheduleService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 444B85002EA71B85003A8617 /* BellScheduleService.swift */; };
+		444B85032EA71BA4003A8617 /* SchoolDisplayService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 444B85022EA71BA4003A8617 /* SchoolDisplayService.swift */; };
+		444B85052EA71BBA003A8617 /* SchoolValidationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 444B85042EA71BBA003A8617 /* SchoolValidationService.swift */; };
+		444B85072EA71DB3003A8617 /* SettingsDisplayHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 444B85062EA71DB3003A8617 /* SettingsDisplayHelper.swift */; };
+		444B85092EA72170003A8617 /* SettingsPeriodHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 444B85082EA72170003A8617 /* SettingsPeriodHelper.swift */; };
 		447522122E578EF9006C037F /* districts_version_manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 447522112E578EF9006C037F /* districts_version_manifest.json */; };
 		447D6AE62E7B8D9E004C8142 /* PeriodAssignmentModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 447D6AE52E7B8D9D004C8142 /* PeriodAssignmentModels.swift */; };
 		447D6AE82E7BD4CD004C8142 /* UserPeriodModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 447D6AE72E7BD4CD004C8142 /* UserPeriodModel.swift */; };
@@ -97,6 +103,12 @@
 		444B84E42EA5CA63003A8617 /* SelectionProgressLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionProgressLogger.swift; sourceTree = "<group>"; };
 		444B84E72EA5E034003A8617 /* WestChicagoLunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WestChicagoLunchTests.swift; sourceTree = "<group>"; };
 		444B84ED2EA5E4F3003A8617 /* TeacherFeaturesAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TeacherFeaturesAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		444B84FE2EA70B9C003A8617 /* TeachingClassModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeachingClassModel.swift; sourceTree = "<group>"; };
+		444B85002EA71B85003A8617 /* BellScheduleService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BellScheduleService.swift; sourceTree = "<group>"; };
+		444B85022EA71BA4003A8617 /* SchoolDisplayService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchoolDisplayService.swift; sourceTree = "<group>"; };
+		444B85042EA71BBA003A8617 /* SchoolValidationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchoolValidationService.swift; sourceTree = "<group>"; };
+		444B85062EA71DB3003A8617 /* SettingsDisplayHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsDisplayHelper.swift; sourceTree = "<group>"; };
+		444B85082EA72170003A8617 /* SettingsPeriodHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPeriodHelper.swift; sourceTree = "<group>"; };
 		447522112E578EF9006C037F /* districts_version_manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = districts_version_manifest.json; sourceTree = "<group>"; };
 		447D6AE52E7B8D9D004C8142 /* PeriodAssignmentModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeriodAssignmentModels.swift; sourceTree = "<group>"; };
 		447D6AE72E7BD4CD004C8142 /* UserPeriodModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserPeriodModel.swift; sourceTree = "<group>"; };
@@ -183,6 +195,7 @@
 		4444FD782E4EDAD90014304C /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				444B84FE2EA70B9C003A8617 /* TeachingClassModel.swift */,
 				44D2F9002EA2E2C20005CFD8 /* LunchTypes.swift */,
 				44D2F8FA2EA15CCE0005CFD8 /* UserProfileDataModel.swift */,
 				448F026B2E81B85D00A50D2C /* DistrictStructure.swift */,
@@ -200,6 +213,11 @@
 		4444FD792E4EDAE10014304C /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				444B85082EA72170003A8617 /* SettingsPeriodHelper.swift */,
+				444B85062EA71DB3003A8617 /* SettingsDisplayHelper.swift */,
+				444B85042EA71BBA003A8617 /* SchoolValidationService.swift */,
+				444B85022EA71BA4003A8617 /* SchoolDisplayService.swift */,
+				444B85002EA71B85003A8617 /* BellScheduleService.swift */,
 				444B84E42EA5CA63003A8617 /* SelectionProgressLogger.swift */,
 				44D2F9042EA561980005CFD8 /* DistrictStructureHelper.swift */,
 				44D2F8FC2EA15D160005CFD8 /* PeriodAssignmentAccessor.swift */,
@@ -449,6 +467,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				44EAE81A2E78E540008AD96E /* ScheduleResolver.swift in Sources */,
+				444B85092EA72170003A8617 /* SettingsPeriodHelper.swift in Sources */,
 				448DAF262E9B0D2900C2CABB /* SetupDashboardLogger.swift in Sources */,
 				444B84F82EA5E5D6003A8617 /* LunchEngine.swift in Sources */,
 				44A3528A2E552B8300AA5F35 /* NotificationExtensions.swift in Sources */,
@@ -460,8 +479,10 @@
 				448DAF222E99B06A00C2CABB /* SchoolDataService+PrimarySchedule.swift in Sources */,
 				44EAE7FA2E6FBF95008AD96E /* SchoolDataService.swift in Sources */,
 				44EAE8082E70B8C9008AD96E /* SimplePeriodExtension.swift in Sources */,
+				444B85032EA71BA4003A8617 /* SchoolDisplayService.swift in Sources */,
 				44EAE7F02E6FA145008AD96E /* DistrictDataModels.swift in Sources */,
 				44EAE8002E6FC1BC008AD96E /* TimeUtilities.swift in Sources */,
+				444B85012EA71B85003A8617 /* BellScheduleService.swift in Sources */,
 				444B84F72EA5E57C003A8617 /* WaveSplitLunchEngine.swift in Sources */,
 				44D2F9052EA561980005CFD8 /* DistrictStructureHelper.swift in Sources */,
 				44EAE79F2E5E6C14008AD96E /* TimezoneManager.swift in Sources */,
@@ -469,7 +490,9 @@
 				44EAE7F22E6FA642008AD96E /* ScheduleService.swift in Sources */,
 				448DAF5C2E9FCE0900C2CABB /* SetupFlowCoordinator.swift in Sources */,
 				44EAE7FD2E6FC0C6008AD96E /* ConsolidatedScheduleManager.swift in Sources */,
+				444B85072EA71DB3003A8617 /* SettingsDisplayHelper.swift in Sources */,
 				444B84FD2EA5E607003A8617 /* BookendLunchEngine.swift in Sources */,
+				444B84FF2EA70B9C003A8617 /* TeachingClassModel.swift in Sources */,
 				44EAE80A2E70B93F008AD96E /* OptimizedCalendarService.swift in Sources */,
 				44EAE8102E74CBF5008AD96E /* SchoolSortingUtility.swift in Sources */,
 				44EAE7FE2E6FC0C6008AD96E /* BellScheduleTimeManager.swift in Sources */,
@@ -481,6 +504,7 @@
 				4444FD7D2E4EDB640014304C /* SchoolDataModels.swift in Sources */,
 				44EAE7F42E6FB4F4008AD96E /* DisplayPeriod.swift in Sources */,
 				444B84FA2EA5E5EF003A8617 /* SimpleLunchEngine.swift in Sources */,
+				444B85052EA71BBA003A8617 /* SchoolValidationService.swift in Sources */,
 				447D6AE62E7B8D9E004C8142 /* PeriodAssignmentModels.swift in Sources */,
 				44EAE7E02E60D65F008AD96E /* TimeZoneSettings.swift in Sources */,
 				447D6AEE2E7C9800004C8142 /* UserProfileService.swift in Sources */,
