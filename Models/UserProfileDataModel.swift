@@ -9,7 +9,6 @@ struct UserProfile: Codable, Equatable {
     var selectedSchoolIds: [String]
     var campusIds: [String]
     var periodAssignments: [UserPeriod]
-    var selectedLunch: String
     var hasCompletedInitialSetup: Bool
     var manualScheduleOverride: String?
     var teachingClasses: [TeachingClass] = []
@@ -27,7 +26,6 @@ struct UserProfile: Codable, Equatable {
         self.selectedSchoolIds = []
         self.campusIds = []
         self.periodAssignments = []
-        self.selectedLunch = ""
         self.hasCompletedInitialSetup = false
         self.manualScheduleOverride = nil
         self.teachesOptionalPeriod = nil
@@ -77,10 +75,6 @@ struct UserProfile: Codable, Equatable {
         periodAssignments = assignments
     }
     
-    mutating func updateSelectedLunch(_ lunch: String) {
-        selectedLunch = lunch
-    }
-    
     mutating func updateInitialSetupCompleted(_ completed: Bool) {
         hasCompletedInitialSetup = completed
     }
@@ -103,7 +97,7 @@ extension UserProfile {
     
     /// Called when switching districts - clears ALL settings
     mutating func resetForNewDistrict() {
-        // ⭐️ FIX: Clear the district ID first
+        // Clear the district ID first
         districtId = ""
         
         // Clear ALL district-specific data
@@ -112,9 +106,6 @@ extension UserProfile {
         periodAssignments = []
         selectedLunches = [:]
         
-        // Clear legacy/deprecated fields
-        selectedLunch = ""
-        
         // Clear UI state
         manualScheduleOverride = nil
         
@@ -122,7 +113,6 @@ extension UserProfile {
         hasCompletedInitialSetup = false
         teachesOptionalPeriod = nil
         worksPartTime = false
-        
     }
     
     // MARK: - Pattern 2: Cascade Clearing (Clear ONLY downstream)

@@ -1,5 +1,6 @@
 // ScheduleService.swift
 // Complete file with lunch engine integration
+// UPDATED: Legacy UserDefaults code removed
 
 import Foundation
 import Combine
@@ -13,6 +14,7 @@ class ScheduleService: ObservableObject {
     private let schoolDataService = SchoolDataService.shared
     private var timer: Timer?
     private var cancellables = Set<AnyCancellable>()
+    private let scheduleManager = ConsolidatedScheduleManager.shared
     
     // Computed properties
     var currentScheduleName: String {
@@ -52,9 +54,18 @@ class ScheduleService: ObservableObject {
             }
             .store(in: &cancellables)
         
+        
         // Listen for lunch selection changes
         NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)
             .sink { [weak self] _ in
+                self?.updateDisplay()
+            }
+            .store(in: &cancellables)
+        
+        // Listen for UserProfile changes (lunch selection, period assignments, etc.)
+        UserProfileService.shared.$currentProfile
+            .sink { [weak self] _ in
+                print("🔍 UserProfile changed, triggering updateDisplay()")
                 self?.updateDisplay()
             }
             .store(in: &cancellables)
@@ -71,73 +82,130 @@ class ScheduleService: ObservableObject {
     // MARK: - Display Update (Core Logic)
     
     private func updateDisplay() {
-        guard let district = schoolDataService.currentDistrictData,
-              let _ = schoolDataService.primarySchool,
-              let schedule = BellScheduleService.shared.currentBellSchedule else {
+        print("🔍 ScheduleService.updateDisplay() called")
+        
+        guard let district = schoolDataService.currentDistrictData else {
+            print("🔍 ScheduleService.updateDisplay() - no district data, clearing periods")
             displayPeriods = []
             return
         }
         
+        guard let currentSchool = schoolDataService.primarySchool else {
+            print("🔍 ScheduleService.updateDisplay() - no primary school, clearing periods")
+            displayPeriods = []
+            return
+        }
+        
+        print("🔍 ScheduleService.updateDisplay() - district: \(district.districtId), school: \(currentSchool.id)")
+        
+        // Get the schedule type from ConsolidatedScheduleManager (respects user selection)
+        let scheduleType = scheduleManager.currentScheduleType
+        print("🔍 ScheduleService.updateDisplay() - scheduleType: \(scheduleType)")
+        
+        // Get the school level
+        guard let schoolLevel = schoolDataService.getSchoolLevel(for: currentSchool) else {
+            print("🔍 ScheduleService.updateDisplay() - no school level, clearing periods")
+            displayPeriods = []
+            return
+        }
+        
+        print("🔍 ScheduleService.updateDisplay() - schoolLevel: \(schoolLevel)")
+        
+        // Get the specific schedule from the district data
+        guard let levelSchedules = district.bellSchedules?[schoolLevel] else {
+            print("🔍 ScheduleService.updateDisplay() - no level schedules for \(schoolLevel), clearing periods")
+            displayPeriods = []
+            return
+        }
+        
+        guard let schedule = levelSchedules[scheduleType] else {
+            print("🔍 ScheduleService.updateDisplay() - no schedule for type \(scheduleType), clearing periods")
+            displayPeriods = []
+            return
+        }
+        
+        print("🔍 ScheduleService.updateDisplay() - found schedule: \(schedule.name)")
+        
         // Get base periods from the schedule
         let basePeriods = schedule.getPeriods()
+        print("🔍 ScheduleService.updateDisplay() - got \(basePeriods.count) base periods")
         
         // Process with lunch engine if available
         let processed = processWithLunchEngine(basePeriods, district: district, schedule: schedule)
+        print("🔍 ScheduleService.updateDisplay() - processed to \(processed.count) display periods")
         
         // Only update if the value actually changed
         if displayPeriods != processed {
+            print("🔍 ScheduleService.updateDisplay() - updating displayPeriods")
             displayPeriods = processed
+            // Post notification to force UI refresh
+            NotificationCenter.default.post(name: .scheduleDidChange, object: nil)
+        } else {
+            print("🔍 ScheduleService.updateDisplay() - no change, skipping update")
         }
     }
     
     // MARK: - Lunch Engine Integration
     
     private func processWithLunchEngine(_ periods: [BellPeriod], district: DistrictData, schedule: BellSchedule) -> [DisplayPeriod] {
+        print("🔍 processWithLunchEngine: called with \(periods.count) periods")
         
         // Check if district has lunch configuration
         guard let lunchConfig = loadLunchConfigDictionary(for: district.districtId) else {
+            print("🔍 processWithLunchEngine: no lunch config, returning periods as-is")
             // No lunch engine - return periods as-is
             return periods.map { $0.toDisplayPeriod() }
         }
         
+        print("🔍 processWithLunchEngine: found lunch config")
+        
         // Determine which engine to use based on lunch configuration
         guard let engineType = lunchConfig["engine"] as? String else {
+            print("🔍 processWithLunchEngine: no engine type, returning periods as-is")
             return periods.map { $0.toDisplayPeriod() }
         }
         
-        // Get user's lunch choice from the profile (your existing system)
+        print("🔍 processWithLunchEngine: engine type = \(engineType)")
+        
+        // Get user's lunch choice from the profile
         let userLunchChoice = getUserLunchChoiceForSchedule(schedule)
         
         // Route to appropriate engine based on type
-        let processed: [DisplayPeriod]
-        
         switch engineType.lowercased() {
         case "wavesplit":
-            processed = WaveSplitLunchEngine.processLunch(
-                periods: periods,
-                userLunchChoice: userLunchChoice,
-                lunchConfig: lunchConfig,
-                scheduleType: getScheduleKey(schedule)
+            let groupId = schedule.effectiveLunchGroupId
+            print("🔍 processWithLunchEngine [wavesplit]: lunchGroupId = \(groupId), userLunchChoice = '\(userLunchChoice)'")
+            let engine = WaveSplitLunchEngine()
+            let processedPeriods = engine.generateSchedule(
+                baseSchedule: periods,
+                userChoice: userLunchChoice,
+                districtId: district.districtId
             )
+            print("🔍 processWithLunchEngine [wavesplit]: processed \(processedPeriods.count) periods:")
+            for period in processedPeriods {
+                print("   - \(period.id): \(period.name), linkedId: \(period.linkedId ?? "nil")")
+            }
+            return processedPeriods.map { $0.toDisplayPeriod() }
             
         case "simple":
+            print("🔍 processWithLunchEngine [simple]: not implemented")
             // TODO: Implement SimpleLunchEngine processing
-            processed = periods.map { $0.toDisplayPeriod() }
+            return periods.map { $0.toDisplayPeriod() }
             
         case "bookend":
+            print("🔍 processWithLunchEngine [bookend]: not implemented")
             // TODO: Implement BookendLunchEngine processing
-            processed = periods.map { $0.toDisplayPeriod() }
+            return periods.map { $0.toDisplayPeriod() }
             
         case "staggered":
+            print("🔍 processWithLunchEngine [staggered]: not implemented")
             // TODO: Implement StaggeredLunchEngine processing
-            processed = periods.map { $0.toDisplayPeriod() }
+            return periods.map { $0.toDisplayPeriod() }
             
         default:
-            print("Unknown lunch engine type: \(engineType)")
-            processed = periods.map { $0.toDisplayPeriod() }
+            print("🔍 processWithLunchEngine: Unknown lunch engine type: \(engineType)")
+            return periods.map { $0.toDisplayPeriod() }
         }
-        
-        return processed
     }
     
     // MARK: - Helper Methods
@@ -146,18 +214,19 @@ class ScheduleService: ObservableObject {
         guard let url = Bundle.main.url(forResource: districtId, withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let lunchConfig = json["lunchConfiguration"] as? [String: Any] else {
+              let lunchConfig = json["lunchConfiguration"] as? [String: Any],
+              let defaultConfig = lunchConfig["default"] as? [String: Any] else {
             return nil
         }
         
-        return lunchConfig
+        return defaultConfig
     }
     
     private func getUserLunchChoiceForSchedule(_ schedule: BellSchedule) -> String {
         // Get the lunch group ID for this schedule
         let groupId = schedule.effectiveLunchGroupId
         
-        // Get user's selection from UserProfile (your existing system)
+        // Get user's selection from UserProfile
         let userProfile = UserProfileService.shared.currentProfile
         
         if let selectedLunch = userProfile.selectedLunches[groupId] {
@@ -315,21 +384,10 @@ class ScheduleService: ObservableObject {
         return engine.getLunchOptions(districtId: districtId, schoolLevel: nil)
     }
     
-    /// Set user's lunch choice
-    func setLunchChoice(_ periodId: String) {
-        UserDefaults.standard.set(periodId, forKey: "selectedLunchPeriod")
-        updateDisplay() // Refresh the schedule
-    }
-    
     /// Check if lunch selection is required
     var isLunchSelectionRequired: Bool {
         guard let districtId = currentDistrict?.districtId else { return false }
         return LunchEngineFactory.getEngine(for: districtId, schoolLevel: nil) != nil
-    }
-    
-    /// Check if user has selected a lunch
-    var hasSelectedLunch: Bool {
-        return UserDefaults.standard.string(forKey: "selectedLunchPeriod") != nil
     }
     
     // MARK: - Compatibility Methods

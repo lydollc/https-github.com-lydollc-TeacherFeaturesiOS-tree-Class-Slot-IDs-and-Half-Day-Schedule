@@ -6,10 +6,19 @@ import SwiftUI
 
 struct SchoolSelectionView: View {
     @StateObject private var schoolDataService = SchoolDataService.shared
+    @StateObject private var userProfileService = UserProfileService.shared
     @Environment(\.dismiss) private var dismiss
     
-    let onSchoolsSelected: ([String]) -> Void
+    // Coordinator callbacks
+    let onComplete: () -> Void
     let onBack: () -> Void
+    let canGoBack: Bool
+    let canCancel: Bool
+    let onCancel: () -> Void
+    
+    // Legacy support
+    let onSchoolsSelected: (([String]) -> Void)?
+    let legacyOnBack: (() -> Void)?
     let isFromSettings: Bool
 
     @State private var selectedLevel: String? = nil
@@ -18,10 +27,36 @@ struct SchoolSelectionView: View {
     @State private var hasLoadedInitialState = false
     @State private var userHasChosenLevel = false
 
+    // Coordinator initializer
+    init(
+        onComplete: @escaping () -> Void,
+        onBack: @escaping () -> Void,
+        canGoBack: Bool,
+        canCancel: Bool,
+        onCancel: @escaping () -> Void
+    ) {
+        self.onComplete = onComplete
+        self.onBack = onBack
+        self.canGoBack = canGoBack
+        self.canCancel = canCancel
+        self.onCancel = onCancel
+        self.onSchoolsSelected = nil
+        self.legacyOnBack = nil
+        self.isFromSettings = canCancel // If can cancel, it's from settings
+        _showingLevelFilter = State(initialValue: true)
+    }
+    
+    // Legacy initializer
     init(onSchoolsSelected: @escaping ([String]) -> Void, onBack: @escaping () -> Void, isFromSettings: Bool) {
         self.onSchoolsSelected = onSchoolsSelected
-        self.onBack = onBack
+        self.legacyOnBack = onBack
         self.isFromSettings = isFromSettings
+        // Dummy coordinator values
+        self.onComplete = {}
+        self.onBack = onBack
+        self.canGoBack = true
+        self.canCancel = isFromSettings
+        self.onCancel = {}
         
         // Set initial showingLevelFilter based on whether coming from Settings
         if isFromSettings {
@@ -82,13 +117,23 @@ struct SchoolSelectionView: View {
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") {
-                        onBack()
+                    if canGoBack {
+                        Button("Back") {
+                            onBack()
+                        }
                     }
                 }
                 
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(isFromSettings ? "Done" : "Next") {
+                    if canCancel {
+                        Button("Cancel") {
+                            onCancel()
+                        }
+                    }
+                }
+                
+                ToolbarItem(placement: .bottomBar) {
+                    Button("Continue") {
                         proceedWithSelection()
                     }
                     .disabled(
@@ -114,11 +159,11 @@ struct SchoolSelectionView: View {
     // MARK: - Initial Setup
     
     private func setupInitialState() {
+        // Only run once
         guard !hasLoadedInitialState else {
-            print("⏭️ Skipping setupInitialState - already initialized")
+            print("ðŸš« setupInitialState already ran, skipping")
             return
         }
-        
         hasLoadedInitialState = true
         
         print("🏫 setupInitialState called")
@@ -327,47 +372,63 @@ struct SchoolSelectionView: View {
     private func proceedWithSelection() {
         let schoolIds = Array(selectedSchoolIds)
         
-        // CRITICAL: Update the SchoolDataService with selected schools
-        if let district = schoolDataService.currentDistrictData {
-            let selectedSchoolObjects = district.schools.allSchools.filter {
-                schoolIds.contains($0.id)
+        // Use Task to defer state updates to the next run loop
+        Task { @MainActor in
+            
+            // CRITICAL: Update the SchoolDataService with selected schools
+            if let district = schoolDataService.currentDistrictData {
+                let selectedSchoolObjects = district.schools.allSchools.filter {
+                    schoolIds.contains($0.id)
+                }
+                
+                // Update the service with selected schools
+                schoolDataService.updateSelectedSchools(selectedSchoolObjects)
             }
             
-            // Update the service with selected schools
-            schoolDataService.updateSelectedSchools(selectedSchoolObjects)
+            // Save to user profile
+            userProfileService.updateSchools(schoolIds)
+            
+            // Log the school selection
+            SetupDashboardLogger.shared.logSetupStep("School Selection") {
+                SetupDashboardLogger.shared.logSelectedSchools()
+            }
+            
+            // Call legacy callback if present
+            if let legacyCallback = onSchoolsSelected {
+                legacyCallback(schoolIds)
+            } else {
+                // Call coordinator callback
+                onComplete()
+            }
         }
-        
-        // Call the completion handler to move to next step
-        onSchoolsSelected(schoolIds)
     }
     
     // MARK: - Actions
     
     private func selectLevel(_ level: String) {
-            print("🎯 selectLevel called with: \(level)")
-            print("   Current selectedLevel: \(selectedLevel ?? "nil")")
-            
-            selectedLevel = level
-            userHasChosenLevel = true  // User explicitly chose this level
-            selectedSchoolIds.removeAll()
-            
-            print("   After update - selectedLevel: \(selectedLevel ?? "nil")")
-            
-            // Check if this level has only one school
-            let schoolsInLevel = availableSchools.filter { getSchoolLevel($0) == level }
-            
-            if schoolsInLevel.count == 1 {
-                // Auto-select the single school
-                let singleSchool = schoolsInLevel[0]
-                selectedSchoolIds.insert(singleSchool.id)
-                print("   ✅ Auto-selected single school in level: \(singleSchool.name)")
-            }
-            
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                print("   Setting showingLevelFilter to false")
-                showingLevelFilter = false
-            }
+        print("ðŸ¯ selectLevel called with: \(level)")
+        print("   Current selectedLevel: \(selectedLevel ?? "nil")")
+        
+        selectedLevel = level
+        userHasChosenLevel = true  // User explicitly chose this level
+        selectedSchoolIds.removeAll()
+        
+        print("   After update - selectedLevel: \(selectedLevel ?? "nil")")
+        
+        // Check if this level has only one school
+        let schoolsInLevel = availableSchools.filter { getSchoolLevel($0) == level }
+        
+        if schoolsInLevel.count == 1 {
+            // Auto-select the single school
+            let singleSchool = schoolsInLevel[0]
+            selectedSchoolIds.insert(singleSchool.id)
+            print("   🤖 Auto-selected single school in level: \(singleSchool.name)")
         }
+        
+        // Remove the DispatchQueue delay - just set it directly
+        print("   Setting showingLevelFilter to false")
+        showingLevelFilter = false
+    }
     
     private func toggleSchool(_ schoolId: String) {
         if selectedSchoolIds.contains(schoolId) {
@@ -375,7 +436,7 @@ struct SchoolSelectionView: View {
         } else {
             // Check if we're at the 2-school limit
             if selectedSchoolIds.count >= 2 {
-                print("⚠️ Maximum of 2 schools can be selected")
+                print("Ã¢Å¡Â Ã¯Â¸Â Maximum of 2 schools can be selected")
                 return
             }
             selectedSchoolIds.insert(schoolId)
@@ -383,7 +444,7 @@ struct SchoolSelectionView: View {
     }
     
     private static func logBodyRender(showingLevelFilter: Bool, selectedLevel: String?, selectedSchoolIds: Set<String>, filteredSchoolsCount: Int) -> Void {
-        print("📱 SchoolSelectionView body rendering")
+        print("Ã°Å¸â€œÂ± SchoolSelectionView body rendering")
         print("   showingLevelFilter: \(showingLevelFilter)")
         print("   selectedLevel: \(selectedLevel ?? "nil")")
         print("   selectedSchoolIds: \(selectedSchoolIds)")

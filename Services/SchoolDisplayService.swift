@@ -79,11 +79,11 @@ class SchoolDisplayService {
         }
         
         if selectedCampuses.count == 1 {
-            return "\(school.abbreviation) \(selectedCampuses[0].name)"
+            return "\(school.abbreviation) \(selectedCampuses[0].effectiveDisplayName)"
         }
         
         return selectedCampuses.map { campus in
-            "\(school.abbreviation) \(campus.name)"
+            "\(school.abbreviation) \(campus.effectiveDisplayName)"
         }.joined(separator: ", ")
     }
     
@@ -125,7 +125,7 @@ class SchoolDisplayService {
                 }
                 
                 for campus in schoolCampuses {
-                    lines.append("\(school.abbreviation) \(campus.name)")
+                    lines.append("\(school.abbreviation) \(campus.effectiveDisplayName)")
                 }
             } else {
                 lines.append(school.effectiveDisplayName)

@@ -4,14 +4,51 @@
 import SwiftUI
 
 struct PeriodSelectionView: View {
+    // Coordinator callbacks (note: uses onPeriodsSelected not onComplete)
     let onPeriodsSelected: ([String]) -> Void
     let onBack: () -> Void
+    let canGoBack: Bool
+    let canCancel: Bool
+    let onCancel: () -> Void
+    
+    // Legacy support
     let isFromSettings: Bool
     
     @StateObject private var schoolDataService = SchoolDataService.shared
     @StateObject private var userProfileService = UserProfileService.shared
     @State private var availablePeriods: [BellPeriod] = []
     @State private var selectedPeriodIds: [String] = []
+    
+    // Coordinator initializer
+    init(
+        onPeriodsSelected: @escaping ([String]) -> Void,
+        onBack: @escaping () -> Void,
+        canGoBack: Bool,
+        canCancel: Bool,
+        onCancel: @escaping () -> Void
+    ) {
+        self.onPeriodsSelected = onPeriodsSelected
+        self.onBack = onBack
+        self.canGoBack = canGoBack
+        self.canCancel = canCancel
+        self.onCancel = onCancel
+        self.isFromSettings = canCancel
+    }
+    
+    // Legacy initializer
+    init(
+        onPeriodsSelected: @escaping ([String]) -> Void,
+        onBack: @escaping () -> Void,
+        isFromSettings: Bool
+    ) {
+        self.onPeriodsSelected = onPeriodsSelected
+        self.onBack = onBack
+        self.isFromSettings = isFromSettings
+        // Dummy coordinator values
+        self.canGoBack = true
+        self.canCancel = isFromSettings
+        self.onCancel = {}
+    }
     
     var body: some View {
         NavigationView {
@@ -31,23 +68,13 @@ struct PeriodSelectionView: View {
                                             .font(.body)
                                             .foregroundColor(.primary)
                                         
-                                        if period.isOptional {
-                                            Text("Optional")
-                                                .font(.caption)
-                                                .padding(.horizontal, 6)
-                                                .padding(.vertical, 2)
-                                                .background(Color(.systemGray5))
-                                                .foregroundColor(.secondary)
-                                                .cornerRadius(4)
-                                        }
-                                        
                                         Spacer()
                                         
                                         Image(systemName: selectedPeriodIds.contains(period.id) ? "checkmark.circle.fill" : "circle")
                                             .foregroundColor(selectedPeriodIds.contains(period.id) ? .blue : .gray)
                                     }
                                     .padding(.horizontal)
-                                    .padding(.vertical, 12)  // Change this from .padding() to .padding(.vertical, 12)
+                                    .padding(.vertical, 12)
                                     .background(Color(.systemBackground))
                                 }
                                 .buttonStyle(PlainButtonStyle())
@@ -67,9 +94,23 @@ struct PeriodSelectionView: View {
                         Divider()
                         
                         Button(action: {
+                            print("🔍 CONTINUE: selectedPeriodIds = \(selectedPeriodIds)")
+                            // Convert selected period IDs to UserPeriod assignments
+                            let periodAssignments = selectedPeriodIds.map { periodId in
+                                UserPeriod(
+                                    periodId: periodId,
+                                    isAssigned: true,
+                                    locationId: nil
+                                )
+                            }
+                            
+                            // Save to user profile
+                            userProfileService.updatePeriodAssignments(periodAssignments)
+                            
+                            // Call callback with selected IDs
                             onPeriodsSelected(selectedPeriodIds)
                         }) {
-                            Text(isFromSettings ? "Done" : "Continue")
+                            Text("Continue")
                                 .font(.headline)
                                 .foregroundColor(.white)
                                 .frame(maxWidth: .infinity)
@@ -87,8 +128,18 @@ struct PeriodSelectionView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Back") {
-                        onBack()
+                    if canGoBack {
+                        Button("Back") {
+                            onBack()
+                        }
+                    }
+                }
+                
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    if canCancel {
+                        Button("Cancel") {
+                            onCancel()
+                        }
                     }
                 }
             }
@@ -99,13 +150,18 @@ struct PeriodSelectionView: View {
     }
     
     private func loadPeriods() {
-        guard let schedule = BellScheduleService.shared.currentBellSchedule else {
-            print("⚠️ No bell schedule available")
+        // Use the new method that handles lunch engine transformation
+        availablePeriods = BellScheduleService.shared.getDisplayPeriodsForPeriodSelection()
+        
+        if availablePeriods.isEmpty {
             return
         }
         
-        availablePeriods = schedule.getPeriods()
-        
+        // Load smart defaults for selected periods
+        loadSmartDefaults()
+    }
+    
+    private func loadSmartDefaults() {
         // Load existing selections if available
         let profile = userProfileService.currentProfile
         let existingSelections = profile.periodAssignments
@@ -113,13 +169,11 @@ struct PeriodSelectionView: View {
             .map { $0.periodId }
         
         if !existingSelections.isEmpty {
-            // Use existing selections
             selectedPeriodIds = existingSelections
         } else {
-            // Smart defaults: Pre-select all non-optional periods
-            let optionalPeriodIds = Set(schedule.optionalPeriods ?? [])
+            // Smart defaults: Pre-select all non-optional periods (including lunch)
             selectedPeriodIds = availablePeriods
-                .filter { !optionalPeriodIds.contains($0.id) }
+                .filter { !$0.isOptional }
                 .map { $0.id }
         }
     }

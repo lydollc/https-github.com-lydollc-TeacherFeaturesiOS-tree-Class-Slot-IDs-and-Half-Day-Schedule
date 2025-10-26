@@ -199,7 +199,7 @@ class ConsolidatedScheduleManager: ObservableObject {
         NotificationCenter.default.post(name: .scheduleSelectionChanged, object: nil)
     }
     
-    private func getAutomaticScheduleType() -> String {
+    func getAutomaticScheduleType() -> String {
         // Enhanced automatic schedule detection
         let calendar = Calendar.current
         let now = Date()

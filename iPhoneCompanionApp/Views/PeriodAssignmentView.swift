@@ -48,15 +48,11 @@ struct PeriodAssignmentView: View {
             Text(validationErrors.map { $0.description }.joined(separator: "\n"))
         }
         .sheet(isPresented: $showingLunchSelection) {
-            LunchSelectionView()
-                .onDisappear {
-                    // When lunch selection is done, complete setup and dismiss
-                    if LunchSelectionManager.shared.hasSelectedLunch {
-                        print("🎯 Setup complete with lunch selection - dismissing")
-                        UserProfileService.shared.updateInitialSetupCompleted(true)
-                        dismiss()
-                    }
-                }
+            LunchSelectionView(onComplete: {
+                print("🎯 Setup complete with lunch selection - dismissing")
+                UserProfileService.shared.updateInitialSetupCompleted(true)
+                dismiss()
+            })
         }
     }
     

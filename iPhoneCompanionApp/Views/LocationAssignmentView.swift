@@ -4,16 +4,84 @@
 import SwiftUI
 
 struct LocationAssignmentView: View {
-    let selectedPeriodIds: [String]
-    let selectedCampusIds: [String]
-    let onAssignmentsComplete: ([String: String]) -> Void
+    @StateObject private var schoolDataService = SchoolDataService.shared
+    @StateObject private var userProfileService = UserProfileService.shared
+    
+    // Coordinator callbacks
+    let onComplete: () -> Void
     let onBack: () -> Void
+    let canGoBack: Bool
+    let canCancel: Bool
+    let onCancel: () -> Void
+    
+    // Legacy parameters
+    let selectedPeriodIds: [String]?
+    let selectedCampusIds: [String]?
+    let legacyOnAssignmentsComplete: (([String: String]) -> Void)?
+    let legacyOnBack: (() -> Void)?
     let isFromSettings: Bool
     
-    @StateObject private var schoolDataService = SchoolDataService.shared
     @State private var periodAssignments: [String: String] = [:]
     @State private var showingConsecutiveWarning = false
     @State private var pendingCompletion = false
+    
+    // Computed properties to get data from service if not provided
+    private var periodIds: [String] {
+        if let provided = selectedPeriodIds {
+            return provided
+        }
+        return userProfileService.currentProfile.periodAssignments
+            .filter { $0.isAssigned }
+            .map { $0.periodId }
+    }
+    
+    private var campusIds: [String] {
+        if let provided = selectedCampusIds {
+            return provided
+        }
+        return userProfileService.currentProfile.campusIds
+    }
+    
+    // Coordinator initializer
+    init(
+        onComplete: @escaping () -> Void,
+        onBack: @escaping () -> Void,
+        canGoBack: Bool,
+        canCancel: Bool,
+        onCancel: @escaping () -> Void
+    ) {
+        self.onComplete = onComplete
+        self.onBack = onBack
+        self.canGoBack = canGoBack
+        self.canCancel = canCancel
+        self.onCancel = onCancel
+        self.selectedPeriodIds = nil
+        self.selectedCampusIds = nil
+        self.legacyOnAssignmentsComplete = nil
+        self.legacyOnBack = nil
+        self.isFromSettings = canCancel
+    }
+    
+    // Legacy initializer
+    init(
+        selectedPeriodIds: [String],
+        selectedCampusIds: [String],
+        onAssignmentsComplete: @escaping ([String: String]) -> Void,
+        onBack: @escaping () -> Void,
+        isFromSettings: Bool
+    ) {
+        self.selectedPeriodIds = selectedPeriodIds
+        self.selectedCampusIds = selectedCampusIds
+        self.legacyOnAssignmentsComplete = onAssignmentsComplete
+        self.legacyOnBack = onBack
+        self.isFromSettings = isFromSettings
+        // Dummy coordinator values
+        self.onComplete = {}
+        self.onBack = onBack
+        self.canGoBack = true
+        self.canCancel = isFromSettings
+        self.onCancel = {}
+    }
     
     // Special ID for flexible periods
     private let flexibleId = "flexible"
@@ -23,12 +91,12 @@ struct LocationAssignmentView: View {
         var locations: [(String, String)] = []
         
         // Add actual campuses/schools
-        for campusId in selectedCampusIds {
+        for campusId in campusIds {
             // Try to find as a campus first
             var found = false
             for school in schoolDataService.currentDistrictData?.allSchools ?? [] {
                 if let campus = school.campuses?.first(where: { $0.id == campusId }) {
-                    locations.append((campusId, campus.name))
+                    locations.append((campusId, campus.effectiveDisplayName))
                     found = true
                     break
                 }
@@ -77,7 +145,7 @@ struct LocationAssignmentView: View {
         NavigationView {
             VStack(spacing: 0) {
                 // Skip view if only one actual location (not counting flexible)
-                if selectedCampusIds.count == 1 {
+                if campusIds.count == 1 {
                     VStack(spacing: 20) {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.largeTitle)
@@ -113,7 +181,7 @@ struct LocationAssignmentView: View {
                                 .foregroundColor(.secondary)
                             
                             // Period assignment rows
-                            ForEach(selectedPeriodIds, id: \.self) { periodId in
+                            ForEach(periodIds, id: \.self) { periodId in
                                 VStack(alignment: .leading, spacing: 8) {
                                     Text(getPeriodName(for: periodId))
                                         .font(.subheadline)
@@ -143,11 +211,21 @@ struct LocationAssignmentView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Back") { onBack() }
+                    if canGoBack {
+                        Button("Back") { onBack() }
+                    }
                 }
                 
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(isFromSettings ? "Done" : "Next") {
+                    if canCancel {
+                        Button("Cancel") {
+                            onCancel()
+                        }
+                    }
+                }
+                
+                ToolbarItem(placement: .bottomBar) {
+                    Button("Continue") {
                         handleNextButton()
                     }
                     .disabled(!allPeriodsAssigned || !hasAtLeastOneRealLocation)
@@ -181,7 +259,7 @@ struct LocationAssignmentView: View {
     }
     
     private var allPeriodsAssigned: Bool {
-        selectedPeriodIds.allSatisfy { periodAssignments[$0] != nil }
+        periodIds.allSatisfy { periodAssignments[$0] != nil }
     }
     
     private var hasAtLeastOneRealLocation: Bool {
@@ -190,9 +268,9 @@ struct LocationAssignmentView: View {
     
     private var hasConsecutiveDifferentLocations: Bool {
         // Check if any consecutive periods are assigned to different non-flexible locations
-        for i in 0..<(selectedPeriodIds.count - 1) {
-            let currentPeriod = selectedPeriodIds[i]
-            let nextPeriod = selectedPeriodIds[i + 1]
+        for i in 0..<(periodIds.count - 1) {
+            let currentPeriod = periodIds[i]
+            let nextPeriod = periodIds[i + 1]
             
             guard let currentLocation = periodAssignments[currentPeriod],
                   let nextLocation = periodAssignments[nextPeriod] else {
@@ -232,30 +310,66 @@ struct LocationAssignmentView: View {
         if hasConsecutiveDifferentLocations {
             showingConsecutiveWarning = true
         } else {
-            onAssignmentsComplete(periodAssignments)
+            proceedWithAssignments()
         }
     }
     
     private func proceedWithAssignments() {
         showingConsecutiveWarning = false
-        onAssignmentsComplete(periodAssignments)
+        
+        // Update period assignments with locations in UserProfileService
+        for periodId in periodIds {
+            if let locationId = periodAssignments[periodId] {
+                // Find the period assignment and update its location
+                if let index = userProfileService.currentProfile.periodAssignments.firstIndex(where: { $0.periodId == periodId }) {
+                    userProfileService.currentProfile.periodAssignments[index].locationId = locationId
+                }
+            }
+        }
+        userProfileService.saveProfile()
+        
+        // Log the location assignments
+        SetupDashboardLogger.shared.logSetupStep("Location Assignment") {
+            SetupDashboardLogger.shared.logPeriodSummary()
+        }
+        
+        // Call legacy callback if present
+        if let legacyCallback = legacyOnAssignmentsComplete {
+            legacyCallback(periodAssignments)
+        } else {
+            // Call coordinator callback
+            onComplete()
+        }
     }
     
     private func setupInitialAssignments() {
-        if selectedCampusIds.count == 1 {
+        if campusIds.count == 1 {
             autoAssignSingleLocation()
         }
     }
     
     private func autoAssignSingleLocation() {
         // For single location, assign all to that location (not flexible)
-        if let firstRealLocation = selectedCampusIds.first {
-            for periodId in selectedPeriodIds {
+        if let firstRealLocation = campusIds.first {
+            for periodId in periodIds {
                 periodAssignments[periodId] = firstRealLocation
             }
             
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                onAssignmentsComplete(periodAssignments)
+                // Update UserProfileService
+                for periodId in periodIds {
+                    if let index = userProfileService.currentProfile.periodAssignments.firstIndex(where: { $0.periodId == periodId }) {
+                        userProfileService.currentProfile.periodAssignments[index].locationId = firstRealLocation
+                    }
+                }
+                userProfileService.saveProfile()
+                
+                // Call callbacks
+                if let legacyCallback = legacyOnAssignmentsComplete {
+                    legacyCallback(periodAssignments)
+                } else {
+                    onComplete()
+                }
             }
         }
     }

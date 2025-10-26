@@ -63,7 +63,7 @@ extension AssignmentContext {
     ) -> AssignmentContext? {
         guard let schedule = currentSchedule else { return nil }
         
-        let periods = schedule.getPeriods()
+        let periods = BellScheduleService.shared.getDisplayPeriodsForPeriodSelection()
         let schoolDataService = SchoolDataService.shared
         
         // Use the central multi-location flag
@@ -75,8 +75,8 @@ extension AssignmentContext {
             availableLocations = schoolDataService.selectedCampuses.map { campus in
                 AssignmentLocation(
                     id: campus.id,
-                    displayName: campus.name,
-                    abbreviation: campus.effectiveShortName
+                    displayName: campus.effectiveDisplayName,
+                    abbreviation: campus.effectiveAbbreviation
                 )
             } + [AssignmentLocation.unassigned]
         } else {

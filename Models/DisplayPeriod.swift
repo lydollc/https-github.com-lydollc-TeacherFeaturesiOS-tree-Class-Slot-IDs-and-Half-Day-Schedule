@@ -55,6 +55,22 @@ struct DisplayPeriod: Identifiable, Equatable {
         let now = formatter.string(from: Date())
         return now >= startTime && now < endTime
     }
+    
+    /// Number of schedule slots this period occupies
+    /// - Returns: 1 for split periods (share slots), count of constituent periods otherwise
+    var slotSpan: Int {
+        // Split periods (those with linkedId) occupy only 1 slot
+        // because they share the slot with their linked partner
+        if linkedId != nil {
+            return 1
+        }
+        
+        // For compound periods like "5-6" or "7/8", count the number of periods
+        // This handles formats: "5-6", "5/6", or just "5"
+        let separators = CharacterSet(charactersIn: "-/")
+        let components = id.components(separatedBy: separators)
+        return components.count
+    }
 }
 
 // Note: BellPeriod extension for toDisplay is in SchoolDataModels.swift

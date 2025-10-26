@@ -9,12 +9,12 @@ extension SchoolDataService {
     // This ensures consistent period structure regardless of daily schedule variations
     func getPrimaryScheduleForPeriodAssignmentView() -> BellSchedule? {
         guard let district = currentDistrictData else {
-            print("   âŒ No district data")
+            print("   ❌ No district data")
             return nil
         }
         
         guard let hierarchicalSchedules = district.bellSchedules else {
-            print("   âŒ No bell schedules in district")
+            print("   ❌ No bell schedules in district")
             return nil
         }
         
@@ -23,7 +23,7 @@ extension SchoolDataService {
         
         // Get schedules for this level
         guard let levelSchedules = hierarchicalSchedules[schoolLevel] else {
-            print("   âŒ No schedules found for level: \(schoolLevel)")
+            print("   ❌ No schedules found for level: \(schoolLevel)")
             return nil
         }
         
@@ -41,7 +41,7 @@ extension SchoolDataService {
         }
         
         if applicableSchedules.isEmpty {
-            print("   âŒ No applicable schedules found")
+            print("   ❌ No applicable schedules found")
             return nil
         }
         
@@ -70,7 +70,7 @@ extension SchoolDataService {
             return schedule
         }
         
-        print("   âŒ No schedules found despite having applicable schedules")
+        print("   ❌ No schedules found despite having applicable schedules")
         return nil
     }
 }

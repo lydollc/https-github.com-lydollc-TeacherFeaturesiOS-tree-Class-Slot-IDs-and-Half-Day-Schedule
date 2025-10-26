@@ -35,7 +35,7 @@ enum DistrictStructure: CaseIterable {
             // Single school, show selected campuses
             if let school = dataService.selectedSchools.first {
                 let campuses = dataService.selectedCampuses
-                let campusText = campuses.count == 1 ? campuses[0].name : "\(campuses.count) Locations"
+                let campusText = campuses.count == 1 ? campuses[0].effectiveDisplayName : "\(campuses.count) Locations"
                 return (schools: school.abbreviation, campuses: campusText)
             }
             return (schools: "Select District", campuses: "")
@@ -58,8 +58,8 @@ enum DistrictStructure: CaseIterable {
                            "\(schools.count) Schools"
             
             let campusText = campuses.isEmpty ? "Select Campuses" :
-                           campuses.count == 1 ? campuses[0].name :
-                           "\(campuses.count) Locations"
+            campuses.count == 1 ? campuses[0].effectiveDisplayName :
+            "\(campuses.count) Locations"
             
             return (schools: schoolText, campuses: campusText)
         }

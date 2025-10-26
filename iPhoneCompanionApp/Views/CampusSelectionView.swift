@@ -4,17 +4,74 @@
 import SwiftUI
 
 struct CampusSelectionView: View {
-    let selectedSchools: [School]
-    let onCampusesSelected: ([String]) -> Void
+    @StateObject private var schoolDataService = SchoolDataService.shared
+    @StateObject private var userProfileService = UserProfileService.shared
+    
+    // Coordinator callbacks
+    let onComplete: () -> Void
     let onBack: () -> Void
+    let canGoBack: Bool
+    let canCancel: Bool
+    let onCancel: () -> Void
+    
+    // Legacy support
+    let selectedSchools: [School]?
+    let legacyOnCampusesSelected: (([String]) -> Void)?
+    let legacyOnBack: (() -> Void)?
     let isFromSettings: Bool
     
     @State private var selectedCampusIds: Set<String> = []
     
+    // Computed property to get schools from service if not provided
+    private var schools: [School] {
+        if let providedSchools = selectedSchools {
+            return providedSchools
+        }
+        return schoolDataService.selectedSchools
+    }
+    
+    // Coordinator initializer
+    init(
+        onComplete: @escaping () -> Void,
+        onBack: @escaping () -> Void,
+        canGoBack: Bool,
+        canCancel: Bool,
+        onCancel: @escaping () -> Void
+    ) {
+        self.onComplete = onComplete
+        self.onBack = onBack
+        self.canGoBack = canGoBack
+        self.canCancel = canCancel
+        self.onCancel = onCancel
+        self.selectedSchools = nil
+        self.legacyOnCampusesSelected = nil
+        self.legacyOnBack = nil
+        self.isFromSettings = canCancel
+    }
+    
+    // Legacy initializer
+    init(
+        selectedSchools: [School],
+        onCampusesSelected: @escaping ([String]) -> Void,
+        onBack: @escaping () -> Void,
+        isFromSettings: Bool
+    ) {
+        self.selectedSchools = selectedSchools
+        self.legacyOnCampusesSelected = onCampusesSelected
+        self.legacyOnBack = onBack
+        self.isFromSettings = isFromSettings
+        // Dummy coordinator values
+        self.onComplete = {}
+        self.onBack = onBack
+        self.canGoBack = true
+        self.canCancel = isFromSettings
+        self.onCancel = {}
+    }
+    
     var body: some View {
         NavigationView {
             VStack(spacing: 0) {
-                if selectedSchools.isEmpty {
+                if schools.isEmpty {
                     emptyStateView
                 } else {
                     campusListView
@@ -23,13 +80,23 @@ struct CampusSelectionView: View {
             .navigationTitle("Select Campuses")
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Back") {
-                        onBack()
+                    if canGoBack {
+                        Button("Back") {
+                            onBack()
+                        }
                     }
                 }
                 
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(isFromSettings ? "Done" : "Next") {
+                    if canCancel {
+                        Button("Cancel") {
+                            onCancel()
+                        }
+                    }
+                }
+                
+                ToolbarItem(placement: .bottomBar) {
+                    Button("Continue") {
                         proceedWithSelection()
                     }
                     .disabled(selectedCampusIds.isEmpty)
@@ -44,7 +111,7 @@ struct CampusSelectionView: View {
     private func autoSelectSingleCampuses() {
         // First, if coming from Settings, load existing campus selections
         if isFromSettings {
-            let profile = UserProfileService.shared.currentProfile
+            let profile = userProfileService.currentProfile
             let existingCampusIds = Set(profile.campusIds)
             
             if !existingCampusIds.isEmpty {
@@ -54,7 +121,7 @@ struct CampusSelectionView: View {
         }
         
         // Auto-select single-campus schools (virtual campuses)
-        for school in selectedSchools {
+        for school in schools {
             // For single-campus schools, use the school ID directly (not virtual_)
             if school.campuses?.isEmpty ?? true {
                 selectedCampusIds.insert(school.id)
@@ -63,7 +130,7 @@ struct CampusSelectionView: View {
         
         // Also auto-select if there's only one real campus total across all schools
         var realCampuses: [String] = []
-        for school in selectedSchools {
+        for school in schools {
             if let campuses = school.campuses, !campuses.isEmpty {
                 realCampuses.append(contentsOf: campuses.map { $0.id })
             }
@@ -98,7 +165,7 @@ struct CampusSelectionView: View {
     
     private var campusListView: some View {
         List {
-            ForEach(selectedSchools, id: \.id) { school in
+            ForEach(schools, id: \.id) { school in
                 schoolSection(for: school)
             }
         }
@@ -135,14 +202,15 @@ struct CampusSelectionView: View {
         let virtualCampus = Campus(
             id: virtualId,
             name: school.name,
-            shortName: school.abbreviation.isEmpty ? String(school.name.prefix(10)) : school.abbreviation,
+            displayName: school.displayName,
+            abbreviation: school.abbreviation,
             address: "",
             phone: ""
         )
         
         HStack {
             VStack(alignment: .leading, spacing: 4) {
-                Text(virtualCampus.name)
+                Text(virtualCampus.effectiveDisplayName)
                     .font(.body)
                 Text("Single campus")
                     .font(.caption)
@@ -163,7 +231,7 @@ struct CampusSelectionView: View {
     
     private func toggleCampus(_ campusId: String) {
         if campusId.hasPrefix("virtual_") {
-            print("⚠️ Cannot toggle virtual campus - it's always selected")
+            print("Ã¢Å¡Â Ã¯Â¸Â Cannot toggle virtual campus - it's always selected")
             return
         }
         
@@ -171,7 +239,7 @@ struct CampusSelectionView: View {
             selectedCampusIds.remove(campusId)
         } else {
             if selectedCampusIds.count >= 2 {
-                print("⚠️ Maximum of 2 campuses can be selected")
+                print("Ã¢Å¡Â Ã¯Â¸Â Maximum of 2 campuses can be selected")
                 return
             }
             selectedCampusIds.insert(campusId)
@@ -180,7 +248,26 @@ struct CampusSelectionView: View {
     
     private func proceedWithSelection() {
         let campusArray = Array(selectedCampusIds)
-        onCampusesSelected(campusArray)
+        
+        // Use Task to defer state updates to the next run loop
+        Task { @MainActor in
+            
+            // Save to user profile
+            userProfileService.updateCampuses(campusArray)
+            
+            // Log the campus selection
+            SetupDashboardLogger.shared.logSetupStep("Campus Selection") {
+                SetupDashboardLogger.shared.logSelectedCampuses()
+            }
+            
+            // Call legacy callback if present
+            if let legacyCallback = legacyOnCampusesSelected {
+                legacyCallback(campusArray)
+            } else {
+                // Call coordinator callback
+                onComplete()
+            }
+        }
     }
 }
 
@@ -193,7 +280,7 @@ struct CampusRow: View {
         Button(action: onToggle) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(campus.name)
+                    Text(campus.effectiveDisplayName)
                         .font(.body)
                         .foregroundColor(.primary)
                 }

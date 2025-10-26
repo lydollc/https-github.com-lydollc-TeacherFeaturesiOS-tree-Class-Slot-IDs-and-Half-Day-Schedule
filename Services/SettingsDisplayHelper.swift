@@ -85,7 +85,7 @@ class SettingsDisplayHelper {
         }
         
         return selectedCampuses.map { campus in
-            "\(school.abbreviation) \(campus.name)"
+            "\(school.abbreviation) \(campus.effectiveDisplayName)"
         }.joined(separator: "\n")
     }
     
@@ -119,7 +119,7 @@ class SettingsDisplayHelper {
                 }
                 
                 for campus in schoolCampuses {
-                    lines.append("\(school.abbreviation) \(campus.name)")
+                    lines.append("\(school.abbreviation) \(campus.effectiveDisplayName)")
                 }
             } else {
                 lines.append(school.effectiveDisplayName)
@@ -143,80 +143,6 @@ class SettingsDisplayHelper {
         return "\(count) period\(count == 1 ? "" : "s")"
     }
     
-    // MARK: - Variant Display
-    
-    func getVariantSettingLabel() -> String {
-        guard let districtData = schoolDataService.currentDistrictData,
-              let bellSchedules = districtData.bellSchedules,
-              let currentSchool = schoolDataService.currentSchool,
-              let schoolLevel = schoolDataService.getSchoolLevel(for: currentSchool),
-              let levelSchedules = bellSchedules[schoolLevel] else {
-            return "Schedule Options"
-        }
-        
-        for (_, schedule) in levelSchedules {
-            if let appliesTo = schedule.appliesTo,
-               appliesTo.contains(currentSchool.id),
-               let variants = schedule.variants,
-               !variants.isEmpty {
-                let lunchCount = variants.keys.filter { $0.lowercased().contains("lunch") }.count
-                if lunchCount > variants.count / 2 {
-                    return "Lunch Period"
-                }
-                
-                let hasTrack = variants.values.contains {
-                    $0.name.lowercased().contains("track") ||
-                    $0.name.lowercased().contains("cohort") ||
-                    $0.name.lowercased().contains("group")
-                }
-                if hasTrack {
-                    return "Track/Group"
-                }
-            }
-        }
-        
-        return "Schedule Options"
-    }
-    
-    func getCurrentVariantDisplay() -> String {
-        if let variant = UserDefaults.standard.string(forKey: "selectedScheduleVariant") {
-            if variant.count <= 8 {
-                if variant.hasPrefix("lunch") {
-                    let number = variant.replacingOccurrences(of: "lunch", with: "")
-                    return "Period \(number)"
-                }
-                return variant.uppercased()
-            }
-            
-            if let districtData = schoolDataService.currentDistrictData,
-               let bellSchedules = districtData.bellSchedules,
-               let currentSchool = schoolDataService.currentSchool,
-               let schoolLevel = schoolDataService.getSchoolLevel(for: currentSchool),
-               let levelSchedules = bellSchedules[schoolLevel] {
-                
-                for (_, schedule) in levelSchedules {
-                    if let variants = schedule.variants,
-                       let variantInfo = variants[variant] {
-                        return variantInfo.name
-                    }
-                }
-            }
-            
-            if variant.contains("lunch") {
-                let number = variant.replacingOccurrences(of: "lunch", with: "")
-                return "Period \(number)"
-            }
-            return variant.capitalized
-        }
-        
-        let label = getVariantSettingLabel()
-        if label == "Lunch" {
-            return "Select Period"
-        }
-        
-        return "Select"
-    }
-    
     // MARK: - Structure Detection
     
     private func detectSchoolCampusStructure() -> SchoolCampusStructure {
@@ -224,5 +150,40 @@ class SettingsDisplayHelper {
             return .complex
         }
         return SchoolCampusStructure.detect(schools: district.allSchools)
+    }
+    // MARK: - Location Assignment Display
+
+    func getLocationAssignmentDisplay() -> String {
+        let profile = userProfileService.currentProfile
+        let assignments = profile.periodAssignments.filter { $0.isAssigned }
+        
+        if assignments.isEmpty {
+            return "Not Set"
+        }
+        
+        let uniqueLocations = Set(assignments.compactMap { $0.locationId })
+        if uniqueLocations.count == 1 {
+            return "Single Location"
+        }
+        
+        return "\(uniqueLocations.count) Locations"
+    }
+
+    // MARK: - Lunch Display
+
+    func getLunchDisplay() -> String {
+        let profile = userProfileService.currentProfile
+        let lunches = profile.selectedLunches
+        
+        if lunches.isEmpty {
+            return "Not Set"
+        }
+        
+        // For single lunch (most common case)
+        if let firstLunch = lunches.values.first {
+            return "Period \(firstLunch)"
+        }
+        
+        return "Set"
     }
 }

@@ -41,7 +41,7 @@ class AppCoordinator {
                     SetupDashboardLogger.shared.logFullDashboard(context: "APP_LAUNCH")
                 }
             } else {
-                print("❌ Failed to load district data for \(profile.districtId)")
+                print("âŒ Failed to load district data for \(profile.districtId)")
                 // Clear invalid district
                 UserProfileService.shared.updateDistrict("")
             }
@@ -65,15 +65,16 @@ class AppCoordinator {
             let matchedSchools = allSchools.filter { schoolIds.contains($0.id) }
             
             if !matchedSchools.isEmpty {
-                schoolDataService.selectedSchools = matchedSchools
-                print("✅ Restored \(matchedSchools.count) schools from profile")
-                
-                // Also restore campus selections if any
+                // Defer the assignment to avoid publishing during app initialization
+                Task { @MainActor in
+                    schoolDataService.selectedSchools = matchedSchools
+                    print("✅ Restored \(matchedSchools.count) schools from profile")
+                }
                 let campusIds = userProfileService.selectedCampuses
                 if !campusIds.isEmpty {
                 }
             } else {
-                print("⚠️ No schools matched saved IDs \(schoolIds)")
+                print("âš ï¸ No schools matched saved IDs \(schoolIds)")
                 print("   Available schools:")
                 for school in allSchools {
                     print("   • \(school.name) (id: '\(school.id)')")
@@ -82,7 +83,7 @@ class AppCoordinator {
         } else if schoolIds.isEmpty {
             print("ℹ️ No school selections to restore")
         } else {
-            print("❌ Cannot restore - no district data available")
+            print("âŒ Cannot restore - no district data available")
         }
     }
     

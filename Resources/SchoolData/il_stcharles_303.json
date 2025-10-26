@@ -1,14 +1,13 @@
 {
-    "version": "5.0.0",
+    "version": "6.0.0",
     "lastUpdated": "2025-01-27",
     "districtId": "il_stcharles_303",
     "districtName": "St. Charles Community Unit School District 303",
     "shortDistrictName": "St. Charles D303",
     "state": "IL",
     "timezone": "America/Chicago",
-    
     "lunchConfiguration": {
-        "high": {
+        "default": {
             "engine": "waveSplit",
             "affectedPeriods": ["4", "5", "6", "7"],
             "lunchOptions": {
@@ -44,34 +43,35 @@
                 ]
             }
         },
-        "middle": {
-            "engine": "waveSplit",
-            "affectedPeriods": ["4", "5", "6"],
-            "lunchOptions": {
-                "4": "Lunch A",
-                "5": "Lunch B",
-                "6": "Lunch C"
-            },
-            "waves": {
-                "lunch4": [
-                    ["lunch", ["4"]],
-                    ["class", ["5"], "Period 5"],
-                    ["class", ["6"], "Period 6"]
-                ],
-                "lunch5": [
-                    ["class", ["4"], "Period 4"],
-                    ["lunch", ["5"]],
-                    ["class", ["6"], "Period 6"]
-                ],
-                "lunch6": [
-                    ["class", ["4"], "Period 4"],
-                    ["class", ["5"], "Period 5"],
-                    ["lunch", ["6"]]
-                ]
+        "groups": {
+            "middle_school": {
+                "engine": "waveSplit",
+                "affectedPeriods": ["4", "5", "6"],
+                "lunchOptions": {
+                    "4": "Lunch A",
+                    "5": "Lunch B",
+                    "6": "Lunch C"
+                },
+                "waves": {
+                    "lunch4": [
+                        ["lunch", ["4"]],
+                        ["class", ["5"], "Period 5"],
+                        ["class", ["6"], "Period 6"]
+                    ],
+                    "lunch5": [
+                        ["class", ["4"], "Period 4"],
+                        ["lunch", ["5"]],
+                        ["class", ["6"], "Period 6"]
+                    ],
+                    "lunch6": [
+                        ["class", ["4"], "Period 4"],
+                        ["class", ["5"], "Period 5"],
+                        ["lunch", ["6"]]
+                    ]
+                }
             }
         }
     },
-    
     "schools": {
         "high": [
             {
@@ -111,7 +111,6 @@
         ],
         "elementary": []
     },
-    
     "bellSchedules": {
         "high": {
             "regular": {
@@ -127,7 +126,8 @@
                     ["6", "Period 6", "11:42", "12:29", {"lunch": true}],
                     ["7", "Period 7", "12:35", "13:22", {"lunch": true}],
                     ["8", "Period 8", "13:28", "14:15"]
-                ]
+                ],
+                "lunchGroupId": "default"
             },
             "earlyRelease": {
                 "name": "Early Release Schedule",
@@ -142,7 +142,8 @@
                     ["6", "Period 6", "11:05", "11:45", {"lunch": true}],
                     ["7", "Period 7", "11:51", "12:31", {"lunch": true}],
                     ["8", "Period 8", "12:37", "13:17"]
-                ]
+                ],
+                "lunchGroupId": "default"
             },
             "communication": {
                 "name": "Communication Schedule",
@@ -158,7 +159,8 @@
                     ["6", "Period 6", "11:48", "12:33", {"lunch": true}],
                     ["7", "Period 7", "12:39", "13:24", {"lunch": true}],
                     ["8", "Period 8", "13:30", "14:15"]
-                ]
+                ],
+                "lunchGroupId": "default"
             },
             "assembly": {
                 "name": "A.M. Assembly Schedule",
@@ -174,7 +176,8 @@
                     ["6", "Period 6", "11:57", "12:39", {"lunch": true}],
                     ["7", "Period 7", "12:45", "13:27", {"lunch": true}],
                     ["8", "Period 8", "13:33", "14:15"]
-                ]
+                ],
+                "lunchGroupId": "default"
             },
             "survey": {
                 "name": "Survey Schedule",
@@ -190,7 +193,8 @@
                     ["6", "Period 6", "11:49", "12:33", {"lunch": true}],
                     ["7", "Period 7", "12:40", "13:24", {"lunch": true}],
                     ["8", "Period 8", "13:31", "14:15"]
-                ]
+                ],
+                "lunchGroupId": "default"
             }
         },
         "middle": {
@@ -207,7 +211,8 @@
                     ["6", "Period 6", "12:16", "13:10", {"lunch": true}],
                     ["7", "Period 7", "13:14", "14:00"],
                     ["8", "Period 8", "14:04", "14:50"]
-                ]
+                ],
+                "lunchGroupId": "middle_school"
             },
             "earlyRelease": {
                 "name": "Early Release Schedule",
@@ -222,7 +227,8 @@
                     ["5", "Period 5", "11:27", "12:16", {"lunch": true}],
                     ["6", "Period 6", "12:20", "13:09", {"lunch": true}],
                     ["8", "Period 8", "13:13", "13:50"]
-                ]
+                ],
+                "lunchGroupId": "middle_school"
             },
             "testing": {
                 "name": "i-Ready Testing Schedule",
@@ -236,7 +242,8 @@
                     ["6", "Period 6", "12:40", "13:34", {"lunch": true}],
                     ["2", "Period 2", "13:38", "14:12"],
                     ["3", "Period 3", "14:16", "14:50"]
-                ]
+                ],
+                "lunchGroupId": "middle_school"
             },
             "teamDay": {
                 "name": "Team Day Schedule",
@@ -252,7 +259,8 @@
                     ["5", "Period 5", "11:14", "12:04", {"lunch": true}],
                     ["6", "Period 6", "12:08", "12:58", {"lunch": true}],
                     ["team", "Team Time", "13:02", "14:50"]
-                ]
+                ],
+                "lunchGroupId": "middle_school"
             },
             "assembly": {
                 "name": "Assembly Schedule",
@@ -267,7 +275,8 @@
                     ["4", "Period 4", "09:25", "10:14"],
                     ["5", "Period 5", "10:18", "11:07"],
                     ["6", "Period 6", "11:11", "12:00"]
-                ]
+                ],
+                "lunchGroupId": "middle_school"
             }
         }
     }

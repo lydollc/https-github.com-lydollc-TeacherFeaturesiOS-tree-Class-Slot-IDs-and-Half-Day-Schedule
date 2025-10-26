@@ -50,13 +50,7 @@ class UserProfileService: ObservableObject {
         saveProfile()
     }
     
-    func updateSelectedLunch(_ lunch: String) {
-        currentProfile.updateSelectedLunch(lunch)
-        saveProfile()
-    }
-    
     func updateQuickSelectionPreferences(teachesOptional: Bool?, partTime: Bool) {
-        
         currentProfile.updateQuickSelectionPreferences(teachesOptional: teachesOptional, partTime: partTime)
         saveProfile()
     }
@@ -79,7 +73,7 @@ class UserProfileService: ObservableObject {
         print("👤 USER ACTION: Set manual schedule override: \(override ?? "nil")")
         currentProfile.updateManualScheduleOverride(override)
         
-        // ADD THIS: Store the date when override was set
+        // Store the date when override was set
         if override != nil {
             UserDefaults.standard.set(Date(), forKey: "manualOverrideDate")
             print("📅 Override will expire at midnight")
@@ -142,10 +136,6 @@ class UserProfileService: ObservableObject {
         return currentProfile.selectedSchoolIds
     }
     
-    var selectedLunch: String {
-        return currentProfile.selectedLunch
-    }
-    
     var hasAnySelection: Bool {
         return !currentProfile.districtId.isEmpty && !currentProfile.campusIds.isEmpty
     }
@@ -172,7 +162,7 @@ class UserProfileService: ObservableObject {
         let profile = currentProfile
         var needsCleanup = false
         
-        print("📍 Validating profile data...")
+        print("🔍 Validating profile data...")
         
         // Only validate if we have a district loaded
         guard !profile.districtId.isEmpty,
@@ -184,7 +174,7 @@ class UserProfileService: ObservableObject {
         // 1. Validate school IDs
         let validSchoolIds = validateSchoolIds(profile.selectedSchoolIds, against: districtData)
         if validSchoolIds != profile.selectedSchoolIds {
-            print("⚠️ Found invalid school IDs: \(profile.selectedSchoolIds)")
+            print("⚠️ Found invalid school IDs: \(profile.selectedSchoolIds)")
             print("✅ Cleaning to valid IDs: \(validSchoolIds)")
             updateSchools(validSchoolIds)
             needsCleanup = true
@@ -193,7 +183,7 @@ class UserProfileService: ObservableObject {
         // 2. Validate campus IDs
         let validCampusIds = validateCampusIds(profile.campusIds, against: districtData)
         if validCampusIds != profile.campusIds {
-            print("⚠️ Found invalid campus IDs: \(profile.campusIds)")
+            print("⚠️ Found invalid campus IDs: \(profile.campusIds)")
             print("✅ Cleaning to valid IDs: \(validCampusIds)")
             updateCampuses(validCampusIds)
             needsCleanup = true
@@ -239,7 +229,7 @@ class UserProfileService: ObservableObject {
                locationId != "unassigned",
                !allValidLocationIds.contains(locationId) {
                 
-                print("⚠️ Clearing invalid location '\(locationId)' from period \(assignment.periodId)")
+                print("⚠️ Clearing invalid location '\(locationId)' from period \(assignment.periodId)")
                 return UserPeriod(periodId: assignment.periodId, isAssigned: false, locationId: nil)
             }
             return assignment
@@ -254,7 +244,7 @@ class UserProfileService: ObservableObject {
             UserDefaults.standard.set(data, forKey: userDefaultsKey)
             
         } catch {
-            print("âŒ Failed to save profile: \(error)")
+            print("⚠️ Failed to save profile: \(error)")
         }
     }
     

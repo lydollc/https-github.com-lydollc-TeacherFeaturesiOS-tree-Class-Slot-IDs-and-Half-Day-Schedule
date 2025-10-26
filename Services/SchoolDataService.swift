@@ -1,6 +1,39 @@
 // SchoolDataService.swift
 // REFACTORED: Core data loading and school selection only
-// Other responsibilities moved to specialized services
+/*
+ Other responsibilities moved to specialized services:
+  A) SchoolDataService.swift (Core - ~300 lines)
+      Keep only the essential data loading and school selection:
+
+          Load district JSON
+          Load calendar JSON
+          Manage current district/school state
+          Basic school selection
+
+  B) BellScheduleService.swift (New - ~200 lines)
+      Extract all schedule-related logic:
+
+          Bell schedule loading
+          Schedule variant handling
+          Period management
+          Current schedule computation
+          Time-based schedule selection
+
+  C) SchoolDisplayService.swift (New - ~150 lines)
+      Extract all display formatting:
+
+          School display strings
+          Location display strings
+          Multi-location formatting
+          Fallback display logic
+
+  D) SchoolValidationService.swift (New - ~150 lines)
+      Extract validation logic:
+
+          School ID validation
+          Campus ID validation
+          Multi-location validation
+          Settings cleanup */
 
 import Foundation
 import Combine
@@ -178,7 +211,7 @@ class SchoolDataService: ObservableObject {
             selectedSchools = [school]
             userProfileService.updateSchools([school.id])
             BellScheduleService.shared.updateCurrentSchedule()
-            print("🏯 Auto-selected single school: \(school.name)")
+            print("🤖 Auto-selected single school: \(school.name)")
         }
     }
     
@@ -279,5 +312,13 @@ class SchoolDataService: ObservableObject {
             // Multiple schools - always multi-location if multiple schools or campuses selected
             return selectedSchools.count > 1 || selectedCampuses.count > 1
         }
+    }
+    // MARK: - Data Reset
+
+    func resetAllDistrictSpecificData() {
+        currentDistrictData = nil
+        currentCalendarData = nil
+        selectedSchools = []
+        BellScheduleService.shared.clearVariantSelection()
     }
 }

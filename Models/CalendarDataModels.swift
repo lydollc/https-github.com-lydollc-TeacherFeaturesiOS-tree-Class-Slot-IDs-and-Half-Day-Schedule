@@ -80,7 +80,7 @@ struct CalendarData: Codable {
                     if let ruleNumber = exception[1].intValue {
                         let result = levelRule.scheduleMap[String(ruleNumber)] ?? nil
                         let description = exception[2].stringValue ?? "exception"
-                        print("📍 \(date.dayName) \(date.shortDateString) â†’ \(schoolLevel) level exception (\(description)) â†’ \(result ?? "no school")")
+                        print("📍 \(date.dayName) \(date.shortDateString) → \(schoolLevel) level exception (\(description)) → \(result ?? "no school")")
                         return result
                     }
                 }
@@ -90,7 +90,7 @@ struct CalendarData: Codable {
             if let recurringRules = levelRule.recurring,
                let ruleNumber = recurringRules[String(weekday)] {
                 let result = levelRule.scheduleMap[String(ruleNumber)] ?? nil
-                print("📍 \(date.dayName) \(date.shortDateString) â†’ \(schoolLevel) level \(date.dayName) rule â†’ \(result ?? "no school")")
+                print("📍 \(date.dayName) \(date.shortDateString) → \(schoolLevel) level \(date.dayName) rule → \(result ?? "no school")")
                 return result
             }
         }
@@ -101,7 +101,7 @@ struct CalendarData: Codable {
                 if let ruleNumber = exception[1].intValue {
                     let result = globalRules.scheduleMap[String(ruleNumber)] ?? nil
                     let description = exception[2].stringValue ?? "exception"
-                    print("📍 \(date.dayName) \(date.shortDateString) â†’ global exception (\(description)) â†’ \(result ?? "no school")")
+                    print("📍 \(date.dayName) \(date.shortDateString) → global exception (\(description)) → \(result ?? "no school")")
                     return result
                 }
             }
@@ -111,12 +111,12 @@ struct CalendarData: Codable {
         if let recurringRules = globalRules.recurring,
            let ruleNumber = recurringRules[String(weekday)] {
             let result = globalRules.scheduleMap[String(ruleNumber)] ?? nil
-            print("📍 \(date.dayName) \(date.shortDateString) â†’ global \(date.dayName) rule â†’ \(result ?? "no school")")
+            print("📍 \(date.dayName) \(date.shortDateString) → global \(date.dayName) rule → \(result ?? "no school")")
             return result
         }
         
         // No rules found
-        print("📍 \(date.dayName) \(date.shortDateString) â†’ no rules found â†’ no school")
+        print("📍 \(date.dayName) \(date.shortDateString) → no rules found → no school")
         return nil
     }
 

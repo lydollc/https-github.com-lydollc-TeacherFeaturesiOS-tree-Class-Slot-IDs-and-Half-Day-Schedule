@@ -1,883 +1,417 @@
-// SetupFlowCoordinator.swift
-// Complete version with starting step support for Settings view edits
-
 import SwiftUI
+import Combine
 
-enum SetupSheet: Identifiable {
+/// Enum representing each step in the setup flow
+enum SetupStep: Equatable {
     case district
     case school
     case campus
+    case lunch
     case period
     case location
-    case lunch
-    
-    var id: Int {
-        switch self {
-        case .district: return 1
-        case .school: return 2
-        case .campus: return 3
-        case .period: return 4          
-        case .location: return 5
-        case .lunch: return 6
-        }
-    }
 }
 
-struct SetupFlowCoordinator: View {
-    // Optional completion callback
-    var onComplete: (() -> Void)? = nil
+/// Context for the setup flow session
+enum SetupContext {
+    case firstLaunch
+    case settingsChange(startingAt: SetupStep)
+}
+
+/// Coordinator for managing the setup flow
+@MainActor
+class SetupFlowCoordinator: ObservableObject {
+    // MARK: - Dependencies
+    private let userProfileService: UserProfileService
+    private let schoolDataService: SchoolDataService
     
-    // NEW: Allow starting at a specific step (for Settings view edits)
-    var startingAtStep: Int? = nil
+    // MARK: - Published State
+    @Published var activeSheet: SetupSheet?
+    @Published var alertState: AlertState?
     
-    @StateObject private var schoolDataService = SchoolDataService.shared
-    @ObservedObject private var userProfileService = UserProfileService.shared
-    @Environment(\.dismiss) private var dismiss
+    // MARK: - Private State
+    private var setupContext: SetupContext = .firstLaunch
+    private var currentStepIndex: Int = 0
+    private var snapshotBeforeChanges: UserProfile?
     
-    // Step tracking
-    @State private var currentStep = 1
+    // Setup sequence - calculated when district is selected
+    @Published private(set) var setupSequence: [SetupStep] = [.district, .school, .campus, .period, .location, .lunch]
     
-    // Data collected at each step
-    @State private var selectedDistrictId = ""
-    @State private var selectedSchoolIds: [String] = []
-    @State private var selectedCampusIds: [String] = []
-    @State private var userPeriods: [UserPeriod] = []
-    @State private var locationAssignments: [String: String] = [:]
-    @State private var selectedPeriodIds: Set<String> = []
-    @State private var selectedLunches: [String: String] = [:]  // NEW: Track lunch in state
-    
-    // Single sheet presentation state
-    @State private var activeSheet: SetupSheet?
-    
-    // Computed property for selected school objects
-    private var selectedSchoolObjects: [School] {
-        guard let district = schoolDataService.currentDistrictData else {
-            return []
-        }
-        return district.allSchools.filter { selectedSchoolIds.contains($0.id) }
+    // MARK: - Alert State
+    struct AlertState: Identifiable {
+        let id = UUID()
+        let title: String
+        let message: String
     }
     
-    var body: some View {
-        NavigationView {
-            VStack(spacing: 20) {
-                        // Header
-                        Text("Teacher Setup")
-                            .font(.largeTitle)
-                            .fontWeight(.bold)
-                            .padding(.top)
-                        
-                        Spacer()
-                        
-                        // Action buttons (only show on first step for fresh setup)
-                        if currentStep == 1 && startingAtStep == nil {
-                            Button(action: {
-                                activeSheet = .district
-                            }) {
-                                Text("Select District")
-                                    .font(.headline)
-                                    .foregroundColor(.white)
-                                    .frame(maxWidth: .infinity)
-                                    .padding()
-                                    .background(Color.blue)
-                                    .cornerRadius(10)
-                            }
-                            .padding(.horizontal)
-                            
-                            Button(action: {
-                                dismiss()
-                            }) {
-                                Text("Cancel")
-                                    .font(.subheadline)
-                                    .foregroundColor(.secondary)
-                            }
-                            .padding(.horizontal)
-                        }
-                    }
-            .padding()
-            .navigationBarHidden(true)
-        }
-        .onAppear {
-            handleOnAppear()
-        }
-        .interactiveDismissDisabled(currentStep > 1)
+    // MARK: - Sheet Types
+    enum SetupSheet: Identifiable {
+        case district
+        case school
+        case campus
+        case lunch
+        case period
+        case location
         
-        // Single sheet modifier with enum
-        .sheet(item: $activeSheet) { sheet in
-            // Determine if we're coming from Settings (startingAtStep != nil)
-            let fromSettings = startingAtStep != nil
-            
-            switch sheet {
-            case .district:
-                TestableDistrictSelectionView(
-                    onDistrictSelected: { districtId, districtName in
-                        handleDistrictSelection(districtId)
-                    },
-                    onCancel: {
-                        activeSheet = nil
-                    }
-                )
-                
-            case .school:
-                SchoolSelectionView(
-                    onSchoolsSelected: handleSchoolSelection,
-                    onBack: {
-                        currentStep = 1
-                        activeSheet = nil
-                    },
-                    isFromSettings: fromSettings
-                )
-                
-            case .campus:
-                CampusSelectionView(
-                    selectedSchools: selectedSchoolObjects,
-                    onCampusesSelected: handleCampusSelection,
-                    onBack: {
-                        currentStep = 2
-                        activeSheet = nil
-                    },
-                    isFromSettings: fromSettings
-                )
-
-            case .period:
-                PeriodSelectionView(
-                    onPeriodsSelected: { periodIds in
-                        selectedPeriodIds = Set(periodIds)
-                        
-                        // Clean up location assignments
-                        locationAssignments = locationAssignments.filter { periodId, _ in
-                            periodIds.contains(periodId)
-                        }
-                        
-                        var tempAssignments: [UserPeriod] = []
-                        
-                        // Get all periods from schedule to maintain order
-                        if let schedule = BellScheduleService.shared.currentBellSchedule {
-                            let allPeriodIds = schedule.getPeriods().map { $0.id }
-                            
-                            for periodId in allPeriodIds {
-                                if periodIds.contains(periodId) {
-                                    let locationId = locationAssignments[periodId] ?? selectedCampusIds.first ?? "unassigned"
-                                    tempAssignments.append(UserPeriod(
-                                        periodId: periodId,
-                                        isAssigned: true,
-                                        locationId: locationId
-                                    ))
-                                } else {
-                                    tempAssignments.append(UserPeriod(
-                                        periodId: periodId,
-                                        isAssigned: false,
-                                        locationId: nil
-                                    ))
-                                }
-                            }
-                        }
-                        
-                        // Save to profile so lunch selection can see them
-                        var updatedProfile = UserProfileService.shared.currentProfile
-                        updatedProfile.periodAssignments = tempAssignments
-                        UserProfileService.shared.currentProfile = updatedProfile
-                        UserProfileService.shared.saveProfile()
-                        
-                        
-                        // NOW clear lunch
-                        selectedLunches = [:]
-                        updatedProfile.selectedLunches = [:]
-                        UserProfileService.shared.currentProfile = updatedProfile
-                        UserProfileService.shared.saveProfile()
-                        
-                        // Auto-assign locations for single campus
-                        if selectedCampusIds.count == 1, let campus = selectedCampusIds.first {
-                            var assignments: [String: String] = [:]
-                            for periodId in periodIds {
-                                assignments[periodId] = campus
-                            }
-                            locationAssignments = assignments
-                        }
-                        
-                        // Determine next step
-                        let needsLocationAssignment = selectedCampusIds.count > 1
-                        
-                        if needsLocationAssignment {
-                            currentStep = 5
-                            activeSheet = .location
-                        } else {
-                            if LunchSelectionManager.shared.isLunchSelectionRequired {
-                                currentStep = 6
-                                activeSheet = .lunch
-                            } else {
-                                activeSheet = nil
-                                completeFlow()
-                            }
-                        }
-                    },
-                    onBack: {
-                        currentStep = 3
-                        activeSheet = nil
-                    },
-                    isFromSettings: fromSettings
-                )
-                
-            case .location:
-                let sortedIds = getSortedPeriodIds()
-                LocationAssignmentView(
-                    selectedPeriodIds: sortedIds,
-                    selectedCampusIds: selectedCampusIds,
-                    onAssignmentsComplete: handleLocationAssignments,
-                    onBack: {
-                        currentStep = 4
-                        activeSheet = nil
-                    },
-                    isFromSettings: fromSettings
-                )
-                
-            case .lunch:
-                LunchSelectionView(
-                    onComplete: {
-                        activeSheet = nil
-                        // Only log full dashboard if this was a complete setup flow
-                        // If starting from Settings (step 6), don't complete the flow
-                        if startingAtStep == nil || startingAtStep! < 6 {
-                            completeFlow()
-                        } else {
-                            // Just dismiss without logging full dashboard
-                            dismiss()
-                            onComplete?()
-                        }
-                    },
-                    isFromSettings: fromSettings
-                )
+        var id: String {
+            switch self {
+            case .district: return "district"
+            case .school: return "school"
+            case .campus: return "campus"
+            case .lunch: return "lunch"
+            case .period: return "period"
+            case .location: return "location"
             }
         }
     }
     
     // MARK: - Initialization
+    init(userProfileService: UserProfileService, schoolDataService: SchoolDataService) {
+        self.userProfileService = userProfileService
+        self.schoolDataService = schoolDataService
+    }
     
-    private func handleOnAppear() {
-        if let startStep = startingAtStep {
-            
-            // Load existing data from profile FIRST
-            loadExistingSelections()
-            
-            // Set the current step
-            currentStep = startStep
-            
-            // Determine which sheet to show based on the starting step
-            switch startStep {
-            case 1:
-                activeSheet = .district
-                
-            case 2:
-                activeSheet = .school
-                
-            case 3:
-                activeSheet = .campus
-                
-            case 4:
-                activeSheet = .period
-                
-            case 5:
-                if selectedCampusIds.count > 1 && !selectedPeriodIds.isEmpty {
-                    activeSheet = .location
-                } else if selectedCampusIds.count == 1 {
-                    currentStep = 6
-                    if LunchSelectionManager.shared.isLunchSelectionRequired {
-                        activeSheet = .lunch
-                    } else {
-                        completeFlow()
-                    }
-                } else {
-                    activeSheet = .period
-                }
-                
-            case 6:
-                if LunchSelectionManager.shared.isLunchSelectionRequired {
-                    activeSheet = .lunch
-                } else {
-                    completeFlow()
-                }
-                
-            default:
-                activeSheet = .district
-            }
+    // MARK: - Dynamic Step Sequence
+    
+    /// Update the setup sequence based on district's lunch engine configuration
+    /// Called when district is selected
+    private func updateSetupSequence(for districtData: DistrictData) {
+        let baseSequence: [SetupStep] = [.district, .school, .campus]
+        
+        // Check if district uses waveSplit lunch engine
+        let hasWaveSplitLunch = WaveSplitLunchEngine.hasLunchConfiguration(for: districtData.districtId)
+        
+        if hasWaveSplitLunch {
+            // WaveSplit: lunch before periods (lunch determines which periods exist)
+            print("🚂 WaveSplit lunch detected for primary schedule - lunch will be selected BEFORE periods")
+            setupSequence = baseSequence + [.lunch, .period, .location]
         } else {
-            // Fresh setup - start from beginning
-            currentStep = 1
-            activeSheet = .district
+            // Standard: periods before lunch (user picks which period has lunch)
+            setupSequence = baseSequence + [.period, .location, .lunch]
         }
     }
-
-    private func loadExistingSelections() {
-        let profile = userProfileService.currentProfile
+    
+    // MARK: - Flow Control
+    
+    /// Start fresh setup from first launch
+    func startFreshSetup() {
+        setupContext = .firstLaunch
+        snapshotBeforeChanges = nil
+        currentStepIndex = 0
+        setupSequence = [.district, .school, .campus, .period, .location, .lunch]
+        activeSheet = sheetForStep(.district)
+    }
+    
+    /// Start setup from a specific step (called from Settings)
+    func startSetup(at step: SetupStep) {
+        // Validate: has lunch engine changed?
+        if lunchEngineChanged() {
+            showAlert(
+                title: "District Configuration Changed",
+                message: "The schedule structure has changed. Please restart setup from District selection."
+            )
+            startFreshSetup()
+            return
+        }
         
-        // Load district
-        selectedDistrictId = profile.districtId
+        // Set context
+        setupContext = .settingsChange(startingAt: step)
         
-        // Load schools
-        selectedSchoolIds = profile.selectedSchoolIds
+        // Save snapshot for potential restoration
+        snapshotBeforeChanges = userProfileService.currentProfile
         
-        // Load campuses
-        selectedCampusIds = profile.campusIds
+        // Update sequence based on current district
+        if let districtData = schoolDataService.currentDistrictData {
+            updateSetupSequence(for: districtData)
+        }
         
-        // Load period assignments and extract IDs
-        let assignments = profile.periodAssignments
-        selectedPeriodIds = Set(assignments.filter { $0.isAssigned }.map { $0.periodId })
+        // Position in sequence
+        guard let index = setupSequence.firstIndex(of: step) else {
+            startFreshSetup()
+            return
+        }
+        currentStepIndex = index
         
-        // Load location assignments from period assignments
-        locationAssignments = Dictionary(
-            uniqueKeysWithValues: assignments
-                .filter { $0.isAssigned && $0.locationId != nil }
-                .map { ($0.periodId, $0.locationId!) }
+        // Clear downstream selections
+        clearDownstreamSelections(from: step)
+        
+        // Show the sheet
+        activeSheet = sheetForStep(step)
+    }
+    
+    /// Cancel setup and restore previous state (only available from Settings)
+    func cancelSetup() {
+        guard case .settingsChange = setupContext else { return }
+        
+        // Restore snapshot
+        if let snapshot = snapshotBeforeChanges {
+            userProfileService.currentProfile = snapshot
+            userProfileService.saveProfile()
+        }
+        
+        // Show restoration message
+        showAlert(
+            title: "Setup Cancelled",
+            message: "Previous settings have been restored."
         )
         
-        // ⭐️ FIX: Load lunch selections from profile
-        selectedLunches = profile.selectedLunches
+        // Dismiss
+        activeSheet = nil
     }
     
-    // MARK: - Step Handlers
-
-    private func handleDistrictSelection(_ districtId: String) {
-        print("🔵 handleDistrictSelection called with: \(districtId)")
-        selectedDistrictId = districtId
+    /// Proceed to next step, auto-skipping steps with only one choice
+    func goToNextStep() {
+        // CRITICAL: If we just completed district selection, update the sequence BEFORE incrementing
+        // This ensures the correct step order (lunch before/after periods) is used
+        if currentStepIndex < setupSequence.count && setupSequence[currentStepIndex] == .district {
+            if let districtData = schoolDataService.currentDistrictData {
+                updateSetupSequence(for: districtData)
+                print("📋 Updated setup sequence after district selection: \(setupSequence.map { "\($0)" }.joined(separator: " → "))")
+            }
+        }
         
-        // Load the district data
-        guard let district = schoolDataService.loadDistrict(byId: districtId) else {
-            print("❌ Failed to load district")
-            currentStep = 2
-            activeSheet = .school
+        currentStepIndex += 1
+        
+        // Auto-skip steps with only one choice
+        while currentStepIndex < setupSequence.count && shouldAutoSkip(setupSequence[currentStepIndex]) {
+            autoCompleteStep(setupSequence[currentStepIndex])
+            currentStepIndex += 1
+        }
+        
+        // Show next sheet or complete
+        if currentStepIndex < setupSequence.count {
+            activeSheet = sheetForStep(setupSequence[currentStepIndex])
+        } else {
+            completeSetup()
+        }
+    }
+    
+    /// Go back to previous step
+    func goToPreviousStep() {
+        // If from settings and we're at or before the starting step, treat as cancel
+        if case .settingsChange(let startingStep) = setupContext,
+           let startIndex = setupSequence.firstIndex(of: startingStep),
+           currentStepIndex <= startIndex {
+            cancelSetup()
             return
         }
         
-        print("✅ District loaded: \(district.districtName)")
-        
-        // Store district reference for later use
-        let allSchools = district.allSchools
-        print("📚 Found \(allSchools.count) schools")
-        
-        // CRITICAL FIX: Update SchoolDataService selectedSchools immediately
-        if allSchools.count == 1 {
-            schoolDataService.selectedSchools = [allSchools[0]]
-            print("✅ Auto-selected single school: \(allSchools[0].name)")
-        } else if !allSchools.isEmpty {
-            // For multi-school, temporarily select first school to enable schedule lookup
-            schoolDataService.selectedSchools = [allSchools[0]]
-            print("✅ Temporarily selected first school: \(allSchools[0].name)")
-        }
-        
-        // CRITICAL FIX: Update the current schedule after loading district
-        print("🔄 Calling BellScheduleService.shared.updateCurrentSchedule()...")
-        BellScheduleService.shared.updateCurrentSchedule()
-        
-        // Check if schedule was set
-        if let schedule = BellScheduleService.shared.currentBellSchedule {
-            print("✅ Bell schedule set: \(schedule.name)")
-            print("   Periods: \(schedule.periods.count)")
-        } else {
-            print("❌ Bell schedule is nil after updateCurrentSchedule()")
-            
-            // Debug: Check what's available
-            if let bellSchedules = district.bellSchedules {
-                print("   Available bell schedules in district:")
-                for (level, schedules) in bellSchedules {
-                    print("   - Level '\(level)': \(schedules.keys.joined(separator: ", "))")
-                }
-            } else {
-                print("   ❌ No bellSchedules in district data")
-            }
-            
-            if let school = schoolDataService.selectedSchools.first {
-                let level = schoolDataService.getSchoolLevel(for: school)
-                print("   School level: \(level ?? "nil")")
-            }
-        }
-        
-        // Auto-select if single school
-        if allSchools.count == 1 {
-            let schoolId = allSchools[0].id
-            print("🔄 Auto-selecting single school, calling handleSchoolSelection...")
-            handleSchoolSelection([schoolId])
-        } else {
-            print("🔄 Multiple schools, showing school selection...")
-            currentStep = 2
-            activeSheet = .school
+        // Normal back behavior
+        if currentStepIndex > 0 {
+            currentStepIndex -= 1
+            activeSheet = sheetForStep(setupSequence[currentStepIndex])
         }
     }
-
-    private func handleSchoolSelection(_ schoolIds: [String]) {
-        // Check if schools actually changed
-        let oldSchoolIds = Set(selectedSchoolIds)
-        let newSchoolIds = Set(schoolIds)
-        let schoolsChanged = oldSchoolIds != newSchoolIds
+    
+    /// Complete the setup flow
+    private func completeSetup() {
+        userProfileService.currentProfile.updateInitialSetupCompleted(true)
+        userProfileService.saveProfile()
         
-        selectedSchoolIds = schoolIds
+        // Step-by-step logging happens in each view, so no need for full dashboard here
+        print("")
+        print("✅ Setup Complete")
+        print("")
         
-        // Only clear downstream if schools actually changed
-        if schoolsChanged {
+        activeSheet = nil
+    }
+    
+    // MARK: - Auto-Skip Logic
+    
+    /// Check if a step should be auto-skipped
+    private func shouldAutoSkip(_ step: SetupStep) -> Bool {
+        switch step {
+        case .district:
+            return false // Never skip district selection
             
-            // Clear downstream in LOCAL STATE
-            selectedCampusIds = []
-            selectedPeriodIds = []
-            locationAssignments = [:]
-            selectedLunches = [:]
+        case .school:
+            // Skip if district has only one school
+            guard let district = schoolDataService.currentDistrictData else { return false }
+            return district.totalSchoolCount == 1
             
-            // Clear downstream in PROFILE (using cascade method)
-            var profile = UserProfileService.shared.currentProfile
-            profile.clearDownstreamFromSchools()
-            UserProfileService.shared.currentProfile = profile
-            UserProfileService.shared.saveProfile()
-        } else {
-        }
-        
-        // Update SchoolDataService immediately and capture selected school objects
-        var selectedSchoolObjects: [School] = []
-        if let district = schoolDataService.currentDistrictData {
-            selectedSchoolObjects = district.allSchools.filter {
-                schoolIds.contains($0.id)
+        case .campus:
+            // Skip if all selected schools have only one campus
+            let selectedSchools = schoolDataService.selectedSchools
+            guard !selectedSchools.isEmpty else { return false }
+            
+            for school in selectedSchools {
+                let campusCount = school.campuses?.count ?? 0
+                if campusCount > 1 {
+                    return false
+                }
             }
-            schoolDataService.selectedSchools = selectedSchoolObjects
-        }
-        
-        // Get all available campuses for selected schools
-        let allCampuses = selectedSchoolObjects.flatMap { $0.effectiveCampuses }
-        
-        // Check if all selected schools are single-campus schools (no explicit campuses property)
-        let allAreSingleCampus = selectedSchoolObjects.allSatisfy { school in
-            school.campuses == nil || school.campuses?.isEmpty == true
-        }
-        
-        // Auto-select and skip campus selection if:
-        // 1. Only one campus total, OR
-        // 2. All schools are single-campus
-        if allCampuses.count == 1 || allAreSingleCampus {
+            return true
             
-            // Auto-select all campuses
-            let campusIds = allCampuses.map { $0.id }
-            handleCampusSelection(campusIds)
-        } else {
-            // Multiple campuses - need user to select
-            currentStep = 3
-            activeSheet = .campus
+        case .lunch:
+            // Skip lunch if no lunch configuration available
+            guard let districtData = schoolDataService.currentDistrictData else {
+                print("⚠️ No district data - skipping lunch step")
+                return true
+            }
+            
+            let hasLunchOptions = WaveSplitLunchEngine.hasLunchConfiguration(for: districtData.districtId)
+            let shouldSkip = !hasLunchOptions
+            print("🍽️ Lunch step check: hasLunchOptions=\(hasLunchOptions), shouldSkip=\(shouldSkip) for \(districtData.districtId)")
+            return shouldSkip
+            
+        case .period:
+            return false // Never skip period selection
+            
+        case .location:
+            // Skip if teacher only has one location to work at
+            // selectedCampuses represents total physical locations (regardless of school count)
+            let selectedCampuses = schoolDataService.selectedCampuses
+            return selectedCampuses.count <= 1
         }
     }
-
-    private func handleCampusSelection(_ campusIds: [String]) {
-        let oldCampusCount = selectedCampusIds.count
-        let newCampusCount = campusIds.count
-        let oldCampusSet = Set(selectedCampusIds)
-        let newCampusSet = Set(campusIds)
-        
-        selectedCampusIds = campusIds
-        
-        // Determine what to do based on campus change pattern
-        switch (oldCampusCount, newCampusCount) {
-        case (0, 1):
-            // Case 0: Fresh selection of single campus (no old state)
-            // Auto-assign all periods to this campus
-            if !selectedPeriodIds.isEmpty {
-                let newCampus = campusIds[0]
-                locationAssignments = [:]
-                for periodId in selectedPeriodIds {
-                    locationAssignments[periodId] = newCampus
+    
+    /// Auto-complete a step with the only available choice
+    private func autoCompleteStep(_ step: SetupStep) {
+        switch step {
+        case .school:
+            guard let district = schoolDataService.currentDistrictData,
+                  district.totalSchoolCount == 1,
+                  let onlySchool = district.allSchools.first else { return }
+            
+            // Use selectSchools to update BOTH service state AND profile
+            schoolDataService.selectSchools([onlySchool])
+            print("🤖 Auto-selected single school: \(onlySchool.name)")
+            
+        case .campus:
+            let selectedSchools = schoolDataService.selectedSchools
+            var campusesToSelect: [Campus] = []
+            
+            for school in selectedSchools {
+                if let campuses = school.campuses, campuses.count == 1 {
+                    campusesToSelect.append(campuses[0])
                 }
             }
             
-        case (0, let n) where n > 1:
-            // Case 0b: Fresh selection of multiple campuses (no old state)
-            // Clear assignments - user must assign periods to specific campuses
-            locationAssignments = [:]
-            selectedLunches = [:]
-            
-        case (1, 1):
-            // Case 1: Single to different single campus
-            if oldCampusSet != newCampusSet {
-                let newCampus = campusIds[0]
-                for periodId in selectedPeriodIds {
-                    locationAssignments[periodId] = newCampus
-                }
-                // Clear lunch (campus changed)
-                selectedLunches = [:]
-                var profile = UserProfileService.shared.currentProfile
-                profile.selectedLunches = [:]
-                UserProfileService.shared.currentProfile = profile
-                UserProfileService.shared.saveProfile()
+            if !campusesToSelect.isEmpty {
+                schoolDataService.autoAssignCampuses(campusesToSelect)
+                print("🤖 Auto-selected \(campusesToSelect.count) campus(es): \(campusesToSelect.map { $0.id })")
             }
             
-        case (1, let n) where n > 1:
-            // Case 2: Single to multiple - clear assignments, user must choose
-            locationAssignments = [:]
-            selectedLunches = [:]
+        case .location:
+            // Auto-assign single location to all periods
+            let selectedSchools = schoolDataService.selectedSchools
+            let selectedCampuses = schoolDataService.selectedCampuses
             
-            var profile = UserProfileService.shared.currentProfile
-            profile.selectedLunches = [:]
-            UserProfileService.shared.currentProfile = profile
-            UserProfileService.shared.saveProfile()
-            
-        case (let n, 1) where n > 1:
-            // Case 3: Multiple to single - reassign all to single campus
-            let newCampus = campusIds[0]
-            locationAssignments = [:]
-            for periodId in selectedPeriodIds {
-                locationAssignments[periodId] = newCampus
-            }
-            selectedLunches = [:]
-            
-            var profile = UserProfileService.shared.currentProfile
-            profile.selectedLunches = [:]
-            UserProfileService.shared.currentProfile = profile
-            UserProfileService.shared.saveProfile()
-            
-        case (let old, let new) where old > 1 && new > 1:
-            // Case 4: Multiple to multiple
-            if oldCampusSet == newCampusSet {
-                // Validate and keep only valid assignments
-                locationAssignments = locationAssignments.filter { _, campusId in
-                    campusIds.contains(campusId)
-                }
+            // Determine the single location ID
+            let singleLocationId: String?
+            if selectedCampuses.count == 1 {
+                // One campus selected
+                singleLocationId = selectedCampuses.first?.id
+            } else if selectedSchools.count == 1 {
+                // One school with no multiple campuses
+                singleLocationId = selectedSchools.first?.id
             } else {
-                // Different campuses - clear all
-                locationAssignments = [:]
+                singleLocationId = nil
             }
-            // Always clear lunch when campuses change
-            selectedLunches = [:]
             
-            var profile = UserProfileService.shared.currentProfile
-            profile.selectedLunches = [:]
-            UserProfileService.shared.currentProfile = profile
-            UserProfileService.shared.saveProfile()
+            
+            // Assign this location to all assigned periods
+            if let locationId = singleLocationId {
+                for i in 0..<userProfileService.currentProfile.periodAssignments.count {
+                    if userProfileService.currentProfile.periodAssignments[i].isAssigned {
+                        userProfileService.currentProfile.periodAssignments[i].locationId = locationId
+                    }
+                }
+                print("✅ Auto-assigned location '\(locationId)' to all periods")
+                
+                // Log dashboard after auto-assignment
+                SetupDashboardLogger.shared.logSetupStep("Period Selection") {
+                    SetupDashboardLogger.shared.logPeriodSummary()
+                }
+            }
             
         default:
-            // This should never happen, but handle it gracefully
-            print("⚠️ Unexpected campus count pattern: old=\(oldCampusCount), new=\(newCampusCount)")
-            // Don't crash - just clear assignments to be safe
-            locationAssignments = [:]
-            selectedLunches = [:]
+            break
         }
-        
-        // Ensure SchoolDataService is updated for schedule lookup
-        if let district = schoolDataService.currentDistrictData {
-            let selectedSchoolObjects = district.allSchools.filter {
-                selectedSchoolIds.contains($0.id)
-            }
-            schoolDataService.selectedSchools = selectedSchoolObjects
-            BellScheduleService.shared.updateCurrentSchedule()
-        }
-        
-        // Proceed to period selection
-        currentStep = 4
-        activeSheet = .period
-    }
-
-    private func handleLocationAssignments(_ assignments: [String: String]) {
-        locationAssignments = assignments
-        
-        // Always clear lunch when location assignments change
-        selectedLunches = [:]
-        var profile = UserProfileService.shared.currentProfile
-        profile.selectedLunches = [:]
-        UserProfileService.shared.currentProfile = profile
-        UserProfileService.shared.saveProfile()
-        
-        
-        let manager = LunchSelectionManager.shared
-        
-        let groups = manager.getLunchGroups()
-        
-        for (_, _) in groups.enumerated() {
-        }
-        
-        // Check if lunch selection is needed
-        if manager.isLunchSelectionRequired {
-            currentStep = 6
-            activeSheet = .lunch
-        } else {
-            activeSheet = nil
-            completeFlow()
-        }
-        print("=================================\n")
     }
     
-    // MARK: - Flow Completion
-
-    private func completeFlow() {
-        updateUserProfile()
-        currentStep = 7
-        
-        // Log dashboard for newly completed setup
-        SetupDashboardLogger.shared.logFullDashboard(context: "SETUP_COMPLETE")
-        
-        dismiss()
-        onComplete?()
+    // MARK: - Validation
+    
+    /// Check if lunch engine has changed from saved configuration
+    private func lunchEngineChanged() -> Bool {
+        // TODO: Implement when lunch configuration is restored
+        // For now, assume no change
+        return false
     }
     
-    private func getSortedPeriodIds() -> [String] {
-        guard let district = schoolDataService.currentDistrictData,
-              let schoolLevel = schoolDataService.currentSchoolLevel,
-              let levelSchedules = district.bellSchedules?[schoolLevel],
-              let schedule = levelSchedules.values.first(where: { $0.isPrimary == true }) ?? levelSchedules.values.first else {
-            return Array(selectedPeriodIds)
-        }
+    /// Clear all selections downstream from the given step
+    private func clearDownstreamSelections(from step: SetupStep) {
+        guard let index = setupSequence.firstIndex(of: step) else { return }
         
-        let allPeriods = schedule.periods
-        return allPeriods.map { $0.id }.filter { selectedPeriodIds.contains($0) }
-    }
-    
-    // MARK: - Persistence
-    
-    private func updateUserProfile() {
-        // 1. Update district
-        if !selectedDistrictId.isEmpty {
-            userProfileService.updateDistrict(selectedDistrictId)
-        }
+        let downstreamSteps = Array(setupSequence[(index + 1)...])
         
-        // 2. Update schools
-        if !selectedSchoolIds.isEmpty {
-            userProfileService.updateSchools(selectedSchoolIds)
-        }
-        
-        // 3. Update campuses
-        if !selectedCampusIds.isEmpty {
-            userProfileService.updateCampuses(selectedCampusIds)
-        }
-        
-        // 4. Build UserPeriod array from selectedPeriodIds and locationAssignments
-        guard let district = schoolDataService.currentDistrictData,
-              let schoolLevel = schoolDataService.currentSchoolLevel,
-              let levelSchedules = district.bellSchedules?[schoolLevel],
-              let schedule = levelSchedules.values.first(where: { $0.isPrimary == true }) ?? levelSchedules.values.first else {
-            print("⚠️ Could not load bell schedule to save period assignments")
-            userProfileService.updateInitialSetupCompleted(true)
-            return
-        }
-        
-        var userPeriods: [UserPeriod] = []
-        let allPeriodIds = schedule.periods.map { $0.id }
-        
-        for periodId in allPeriodIds {
-            if selectedPeriodIds.contains(periodId) {
-                // Selected periods: assigned with location
-                // Use locationAssignments if available, otherwise fall back to first campus
-                let locationId = locationAssignments[periodId] ?? selectedCampusIds.first ?? "unassigned"
-                userPeriods.append(UserPeriod(
-                    periodId: periodId,
-                    isAssigned: true,
-                    locationId: locationId.isEmpty ? nil : locationId
-                ))
-            } else {
-                // Deselected periods: unpaid/not part of workday
-                userPeriods.append(UserPeriod(
-                    periodId: periodId,
-                    isAssigned: false,
-                    locationId: nil
-                ))
-            }
-        }
-        
-        userProfileService.updatePeriodAssignments(userPeriods)
-        
-        // 5. Generate and save teaching classes based on lunch engine output
-        let teachingClasses = generateTeachingClasses()
-        userProfileService.updateTeachingClasses(teachingClasses)
-
-        // Also update UserPeriod classSectionIds to link to teaching classes
-        var updatedPeriods = userPeriods
-        for teachingClass in teachingClasses {
-            for periodId in teachingClass.constituentPeriods {
-                if let index = updatedPeriods.firstIndex(where: { $0.periodId == periodId }) {
-                    updatedPeriods[index].classSectionId = teachingClass.id
+        for downstreamStep in downstreamSteps {
+            switch downstreamStep {
+            case .school:
+                userProfileService.currentProfile.clearDownstreamFromSchools()
+                
+            case .campus:
+                userProfileService.currentProfile.clearDownstreamFromCampuses()
+                
+            case .lunch:
+                userProfileService.currentProfile.selectedLunches = [:]
+                
+            case .period:
+                userProfileService.currentProfile.periodAssignments = []
+                
+            case .location:
+                // Clear location assignments from period assignments
+                for i in 0..<userProfileService.currentProfile.periodAssignments.count {
+                    userProfileService.currentProfile.periodAssignments[i].locationId = nil
                 }
-            }
-        }
-        userProfileService.updatePeriodAssignments(updatedPeriods)
-
-        // 6. Mark initial setup as complete
-        userProfileService.updateInitialSetupCompleted(true)
-    }
-    
-    // MARK: - Teaching Class Generation
-
-    private func generateTeachingClasses() -> [TeachingClass] {
-        var teachingClasses: [TeachingClass] = []
-        
-        // Get the display periods from the lunch engine
-        let displayPeriods = ScheduleService.shared.displayPeriods
-        
-        // Get the schedule to check for optional periods
-        guard let schedule = BellScheduleService.shared.currentBellSchedule else {
-            return []
-        }
-        
-        let optionalPeriods = Set(schedule.optionalPeriods ?? [])
-        
-        // Filter to only assigned, non-lunch, non-optional class periods
-        let assignedClassPeriods = displayPeriods.filter { period in
-            // Skip lunch
-            if period.isLunch { return false }
-            
-            // Skip optional periods
-            if period.isOptional { return false }
-            
-            // Get constituent period IDs
-            let periodIds: [String]
-            if period.id.contains("-") {
-                periodIds = period.id.split(separator: "-").map(String.init)
-            } else {
-                periodIds = [period.id]
-            }
-            
-            // Skip if any constituent is optional
-            if periodIds.contains(where: { optionalPeriods.contains($0) }) {
-                return false
-            }
-            
-            // Check if assigned
-            let isAssigned = periodIds.allSatisfy { periodId in
-                selectedPeriodIds.contains(periodId)
-            }
-            
-            return isAssigned
-        }
-        
-        // Group periods by linkedId (for non-adjacent periods)
-        var periodGroups: [[DisplayPeriod]] = []
-        var processedIds = Set<String>()
-        
-        for period in assignedClassPeriods {
-            if processedIds.contains(period.id) {
-                continue
-            }
-            
-            if let linkedId = period.linkedId {
-                // Find all periods with the same linkedId
-                let linkedPeriods = assignedClassPeriods.filter { $0.linkedId == linkedId }
-                periodGroups.append(linkedPeriods)
-                linkedPeriods.forEach { processedIds.insert($0.id) }
-            } else {
-                // Single period or merged period without links
-                periodGroups.append([period])
-                processedIds.insert(period.id)
+                
+            case .district:
+                break // Never clear district when starting from downstream
             }
         }
         
-        // Generate teaching classes from groups
-        var classNumber = 1
-        
-        for group in periodGroups {
-            // Get all constituent period IDs
-            var allPeriodIds: [String] = []
-            for period in group {
-                if period.id.contains("-") {
-                    allPeriodIds.append(contentsOf: period.id.split(separator: "-").map(String.init))
-                } else {
-                    allPeriodIds.append(period.id)
-                }
-            }
-            
-            // Remove duplicates while preserving order
-            var uniquePeriodIds: [String] = []
-            for id in allPeriodIds {
-                if !uniquePeriodIds.contains(id) {
-                    uniquePeriodIds.append(id)
-                }
-            }
-            
-            // Get location from the first period
-            let locationId = locationAssignments[uniquePeriodIds.first ?? ""] ?? selectedCampusIds.first ?? "unassigned"
-            
-            // Generate default class name
-            let className = "Class \(classNumber)"
-            
-            // Create the teaching class
-            let teachingClass = TeachingClass(
-                name: className,
-                constituentPeriods: uniquePeriodIds,
-                locationId: locationId
-            )
-            
-            teachingClasses.append(teachingClass)
-            classNumber += 1
-        }
-        
-        return teachingClasses
+        userProfileService.saveProfile()
     }
     
     // MARK: - Helper Methods
-
-    private func generateDefaultClassName(for periodId: String, schedule: BellSchedule) -> String {
-        // Check if this is a lunch period
-        if let period = schedule.getPeriods().first(where: { $0.id == periodId }),
-           period.isLunch {
-            return "Lunch"
+    
+    /// Convert SetupStep to SetupSheet
+    private func sheetForStep(_ step: SetupStep) -> SetupSheet {
+        switch step {
+        case .district: return .district
+        case .school: return .school
+        case .campus: return .campus
+        case .lunch: return .lunch
+        case .period: return .period
+        case .location: return .location
         }
-        
-        // Check if this is an optional period (like prep, planning, etc.)
-        if let optionalPeriods = schedule.optionalPeriods,
-           optionalPeriods.contains(periodId) {
-            // Use the period's display name if available
-            if let period = schedule.getPeriods().first(where: { $0.id == periodId }) {
-                return period.displayName
-            }
-            return "Prep Period"
-        }
-        
-        // Regular class period - generate numbered name
-        // Get all assigned class periods (not lunch, not optional)
-        let assignedClassPeriods = selectedPeriodIds
-            .filter { selectedId in
-                guard let period = schedule.getPeriods().first(where: { $0.id == selectedId }) else {
-                    return false
-                }
-                return !period.isLunch && !(schedule.optionalPeriods?.contains(selectedId) ?? false)
-            }
-            .sorted { first, second in
-                // Sort by numeric value if possible
-                if let firstNum = Int(first), let secondNum = Int(second) {
-                    return firstNum < secondNum
-                }
-                return first < second
-            }
-        
-        // Find this period's position in the list
-        if let index = assignedClassPeriods.firstIndex(of: periodId) {
-            let classNumber = index + 1
-            return "Class \(classNumber)"
-        }
-        
-        // Fallback
-        return "Class"
     }
     
-    // MARK: - Cascade Clearing (when user makes changes)
-    
-    private func clearDownstreamFromSchools() {
-        // Clear periods, locations, lunch when schools change
-        selectedCampusIds = []
-        selectedPeriodIds = []
-        locationAssignments = [:]
-        selectedLunches = [:]  // Clear lunch from state
-        
-        // Clear in profile
-        UserProfileService.shared.updatePeriodAssignments([])
-        UserProfileService.shared.updateCampuses([])
-        var profile = UserProfileService.shared.currentProfile
-        profile.selectedLunches = [:]
-        UserProfileService.shared.currentProfile = profile
-        UserProfileService.shared.saveProfile()
-        
-        print("ðŸ—‘ï¸ Cleared campuses, periods, locations, and lunch due to school change")
+    /// Show an alert
+    private func showAlert(title: String, message: String) {
+        alertState = AlertState(title: title, message: message)
     }
     
-    private func clearDownstreamFromCampuses() {
-        // Clear periods, locations, lunch when campuses change
-        selectedPeriodIds = []
-        locationAssignments = [:]
-        selectedLunches = [:]  // Clear lunch from state
-        
-        // Clear in profile
-        UserProfileService.shared.updatePeriodAssignments([])
-        var profile = UserProfileService.shared.currentProfile
-        profile.selectedLunches = [:]
-        UserProfileService.shared.currentProfile = profile
-        UserProfileService.shared.saveProfile()
-        
-        print("ðŸ—‘ï¸ Cleared periods, locations, and lunch due to campus change")
+    // MARK: - Public Properties
+    
+    /// Whether cancel button should be shown
+    var canCancel: Bool {
+        if case .settingsChange = setupContext {
+            return true
+        }
+        return false
+    }
+    
+    /// Whether back button should be enabled
+    var canGoBack: Bool {
+        if case .firstLaunch = setupContext {
+            return currentStepIndex > 0
+        }
+        return true // In settings, can always go back (might trigger cancel)
+    }
+    
+    /// Current step for display purposes
+    var currentStep: SetupStep? {
+        guard currentStepIndex < setupSequence.count else { return nil }
+        return setupSequence[currentStepIndex]
     }
 }

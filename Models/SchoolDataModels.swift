@@ -107,8 +107,9 @@ struct School: Codable, Identifiable {
         } else {
             return [Campus(
                 id: self.id,
-                name: self.effectiveDisplayName,
-                shortName: self.abbreviation,
+                name: self.name,
+                displayName: self.displayName,
+                abbreviation: self.abbreviation,
                 address: self.address,
                 phone: self.phone
             )]
@@ -130,15 +131,22 @@ struct School: Codable, Identifiable {
 
 // MARK: - Campus
 
+// MARK: - Campus
+
 struct Campus: Codable, Identifiable {
     let id: String
     let name: String
-    let shortName: String?
+    let displayName: String?
+    let abbreviation: String?
     let address: String?
     let phone: String?
     
-    var effectiveShortName: String {
-        return shortName ?? name
+    var effectiveDisplayName: String {
+        return displayName ?? name
+    }
+    
+    var effectiveAbbreviation: String {
+        return abbreviation ?? displayName ?? name
     }
 }
 
@@ -152,7 +160,6 @@ struct BellSchedule: Codable {
     let optionalPeriods: [String]?
     let lunchGroupId: String?  // NEW: Optional lunch group identifier
     let periods: [BellPeriod]
-    let variants: [String: ScheduleVariant]?
     
     // NEW: Computed property for clean access throughout the app
     var effectiveLunchGroupId: String {
@@ -160,7 +167,28 @@ struct BellSchedule: Codable {
     }
     
     func getPeriods() -> [BellPeriod] {
-        return periods
+        // If no optionalPeriods specified, return periods as-is
+        guard let optionalIds = optionalPeriods, !optionalIds.isEmpty else {
+            return periods
+        }
+        
+        // Mark periods as optional based on optionalPeriods array
+        let optionalSet = Set(optionalIds)
+        return periods.map { period in
+            if optionalSet.contains(period.id) && !period.isOptional {
+                // Create new period with isOptional set to true
+                return BellPeriod(
+                    id: period.id,
+                    period: period.period,
+                    name: period.name,
+                    startTime: period.startTime,
+                    endTime: period.endTime,
+                    isOptional: true,  // Mark as optional
+                    isLunch: period.isLunch
+                )
+            }
+            return period
+        }
     }
 }
 
@@ -174,6 +202,7 @@ struct BellPeriod: Codable, Identifiable {
     let endTime: String
     let isOptional: Bool
     let isLunch: Bool
+    let linkedId: String?
     
     var displayName: String {
         return name.isEmpty ? period : name
@@ -202,6 +231,7 @@ struct BellPeriod: Codable, Identifiable {
         
         self.isLunch = metadata["lunch"] ?? false
         self.isOptional = metadata["optional"] ?? false
+        self.linkedId = nil
     }
     
     func encode(to encoder: Encoder) throws {
@@ -224,7 +254,7 @@ struct BellPeriod: Codable, Identifiable {
 extension BellPeriod {
     /// Convenience initializer for creating BellPeriod programmatically
     /// Used by lunch engines to create modified periods
-    init(id: String, period: String, name: String, startTime: String, endTime: String, isOptional: Bool, isLunch: Bool) {
+    init(id: String, period: String, name: String, startTime: String, endTime: String, isOptional: Bool, isLunch: Bool, linkedId: String? = nil) {
         self.id = id
         self.period = period
         self.name = name
@@ -232,15 +262,20 @@ extension BellPeriod {
         self.endTime = endTime
         self.isOptional = isOptional
         self.isLunch = isLunch
+        self.linkedId = linkedId
     }
-}
-
-// MARK: - Schedule Variant
-
-struct ScheduleVariant: Codable {
-    let name: String
-    let description: String?
-    let periods: [BellPeriod]
+    
+    func toDisplayPeriod() -> DisplayPeriod {
+            return DisplayPeriod(
+                id: self.id,
+                displayName: self.name.isEmpty ? self.period : self.name,
+                startTime: self.startTime,
+                endTime: self.endTime,
+                isLunch: self.isLunch,
+                isOptional: self.isOptional,
+                linkedId: self.linkedId
+            )
+        }
 }
 
 // MARK: - Extensions

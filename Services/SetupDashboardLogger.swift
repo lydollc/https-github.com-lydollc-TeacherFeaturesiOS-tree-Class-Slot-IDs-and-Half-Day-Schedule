@@ -28,7 +28,7 @@ class SetupDashboardLogger {
         print("")
         print("🍽️  LUNCH PERIOD UPDATE")
         if let old = oldLunchId, let new = newLunchId {
-            print("   🔄 Period \(old) → Period \(new)")
+            print("   Ã°Å¸â€â€ž Period \(old) → Period \(new)")
         }
         print("============================================================")
         
@@ -51,7 +51,7 @@ class SetupDashboardLogger {
         let (_, lunchBlock, _) = groupPeriods(displayPeriods)
         
         if lunchBlock.isEmpty {
-            print("   ⚠️  No lunch periods found in schedule")
+            print("   Ã¢Å¡Â Ã¯Â¸Â  No lunch periods found in schedule")
             return
         }
         
@@ -68,7 +68,7 @@ class SetupDashboardLogger {
         let displayPeriods = ScheduleService.shared.displayPeriods
         let assignments = userProfileService.currentProfile.periodAssignments
         
-        print("   🔍 Validating merged period integrity...")
+        print("   Ã°Å¸â€Â Validating merged period integrity...")
         
         var hasIssues = false
         for period in displayPeriods where period.id.contains("-") {
@@ -78,7 +78,7 @@ class SetupDashboardLogger {
             }
             
             if Set(locations).count > 1 {
-                print("   ⚠️  \(period.displayName): mismatched locations \(locations)")
+                print("   Ã¢Å¡Â Ã¯Â¸Â  \(period.displayName): mismatched locations \(locations)")
                 hasIssues = true
             }
         }
@@ -90,9 +90,69 @@ class SetupDashboardLogger {
     
     // MARK: - Step-specific Logging (called during setup flow)
     
+    /// Log a setup step update with proper formatting
+    /// Creates consistent header/footer spacing for step-by-step setup logging
+    func logSetupStep(_ stepName: String, content: () -> Void) {
+        print("")
+        print("📊 [\(stepName.uppercased())]")
+        content()
+        print("")
+    }
+    
     func logDistrictSelection(_ districtId: String) {
         logDistrictInfo()
         print("") // Line break to separate sections
+    }
+    
+    /// Log comprehensive district overview (called when district is first loaded)
+    func logDistrictOverview(context: String = "DISTRICT_LOADED") {
+        print("")
+        print("🏫 [\(context)] DISTRICT OVERVIEW")
+        print("============================================================")
+        
+        guard let district = schoolDataService.currentDistrictData else {
+            print("❌ District: Not loaded")
+            print("============================================================")
+            return
+        }
+        
+        // Basic district info
+        print("🏫 District: \(district.districtName)")
+        print("   📍 Location: \(district.state?.uppercased() ?? "Unknown")")
+        print("   🏗️¸ Structure: \(getStructureType())")
+        print("   📅 Calendar: \(getCalendarYear())")
+        print("")
+        
+        // Available schools
+        let schools = district.allSchools
+        print("🏢 AVAILABLE SCHOOLS (\(schools.count)):")
+        for school in schools {
+            print("   • \(school.name)")
+            if let campuses = school.campuses, !campuses.isEmpty {
+                print("     Campuses: \(campuses.map { $0.name }.joined(separator: ", "))")
+            }
+        }
+        print("")
+        
+        // Bell schedules (if available)
+        logSchedules(filter: .all, showEngines: false)
+        print("")
+        
+        // Lunch configuration (if available)
+        if let lunchConfig = getLunchEngineName() {
+            print("🍽️ LUNCH CONFIGURATION:")
+            print("   Engine: \(lunchConfig)")
+            
+            // Get lunch options if wave-split
+            let lunchOptions = WaveSplitLunchEngine.getLunchOptions(for: district.districtId)
+            if !lunchOptions.isEmpty {
+                print("   Options: \(lunchOptions.map { $0.displayName }.joined(separator: ", "))")
+            }
+            print("")
+        }
+        
+        print("============================================================")
+        print("")
     }
     
     func logSchoolSelection() {
@@ -117,7 +177,7 @@ class SetupDashboardLogger {
         }
         
         print("🏫 District: \(district.districtName)")
-        print("   📍 Location: \(district.state?.uppercased() ?? "Unknown")")
+        print("   📍 Location: \(district.state?.uppercased() ?? "Unknown")")
         print("   🏗️ Structure: \(getStructureType())")
         print("   🏢 Schools: \(district.allSchools.count)")
         print("   📅 Calendar: \(getCalendarYear())")
@@ -161,7 +221,65 @@ class SetupDashboardLogger {
         }
     }
     
-    private func logApplicableSchedules() {
+    // MARK: - Lunch Engine Display Helper
+    
+    private func getLunchEngineDisplay(for schedule: BellSchedule, districtId: String) -> String {
+        let lunchGroupId = schedule.effectiveLunchGroupId
+        
+        // Try to load the lunch configuration from JSON
+        guard let url = Bundle.main.url(forResource: districtId, withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let lunchConfig = json["lunchConfiguration"] as? [String: Any] else {
+            return ""
+        }
+        
+        // Determine which configuration to use
+        var engineType: String?
+        
+        if lunchGroupId == "standard" || lunchGroupId == "default" {
+            // Use default configuration
+            if let defaultConfig = lunchConfig["default"] as? [String: Any] {
+                engineType = defaultConfig["engine"] as? String
+            }
+        } else {
+            // Look in groups
+            if let groups = lunchConfig["groups"] as? [String: Any],
+               let groupConfig = groups[lunchGroupId] as? [String: Any] {
+                engineType = groupConfig["engine"] as? String
+            } else if let defaultConfig = lunchConfig["default"] as? [String: Any] {
+                // Fallback to default if group not found
+                engineType = defaultConfig["engine"] as? String
+            }
+        }
+        
+        // Convert engine type to display string
+        guard let engine = engineType?.lowercased() else {
+            return ""
+        }
+        
+        switch engine {
+        case "simple":
+            return " → 🚂 Simple lunch engine"
+        case "wavesplit":
+            return " → 🚂 WaveSplit lunch engine"
+        case "bookend":
+            return " → 🚂 Bookend lunch engine"
+        case "staggered":
+            return " → 🚂 Staggered lunch engine"
+        default:
+            return " → 🚂 \(engine.capitalized) lunch engine"
+        }
+    }
+    
+    // MARK: - Unified Schedule Display
+    
+    enum ScheduleFilter {
+        case all            // Show all schedules (for setup/overview)
+        case applicable     // Show only schedules applicable to selected schools (for app launch)
+    }
+    
+    private func logSchedules(filter: ScheduleFilter, showEngines: Bool = false) {
         guard let district = schoolDataService.currentDistrictData,
               let bellSchedules = district.bellSchedules,
               let schoolLevel = schoolDataService.currentSchoolLevel else {
@@ -173,43 +291,53 @@ class SetupDashboardLogger {
             return
         }
         
-        // Filter schedules that apply to the selected schools
-        let selectedSchools = schoolDataService.selectedSchools
-        var applicableSchedules: [(key: String, schedule: BellSchedule)] = []
-        
-        for (key, schedule) in levelSchedules {
-            let isApplicable = selectedSchools.isEmpty || selectedSchools.contains { school in
-                schedule.appliesTo?.contains(school.id) ?? true
-            }
+        // Filter schedules based on mode
+        let schedules: [(key: String, value: BellSchedule)]
+        switch filter {
+        case .all:
+            // Show all schedules in the district
+            schedules = Array(levelSchedules)
             
-            if isApplicable {
-                applicableSchedules.append((key: key, schedule: schedule))
+        case .applicable:
+            // Filter to schedules that apply to the selected schools
+            let selectedSchools = schoolDataService.selectedSchools
+            schedules = levelSchedules.compactMap { (key, value) in
+                let isApplicable = selectedSchools.isEmpty || selectedSchools.contains { school in
+                    value.appliesTo?.contains(school.id) ?? true
+                }
+                return isApplicable ? (key, value) : nil
             }
         }
         
         // Sort by order field
-        applicableSchedules.sort { first, second in
-            let firstOrder = first.schedule.order ?? 999
-            let secondOrder = second.schedule.order ?? 999
+        let sortedSchedules = schedules.sorted { first, second in
+            let firstOrder = first.value.order ?? 999
+            let secondOrder = second.value.order ?? 999
             return firstOrder < secondOrder
         }
         
         // Print the schedules
-        if applicableSchedules.isEmpty {
+        if sortedSchedules.isEmpty {
             print("   📅 Schedules: None applicable")
-        } else if applicableSchedules.count == 1 {
-            print("   📅 Schedule: \(applicableSchedules[0].schedule.name)")
+        } else if sortedSchedules.count == 1 {
+            let schedule = sortedSchedules[0].value
+            let primaryMark = (!showEngines && (schedule.isPrimary ?? false)) ? " (Primary)" : ""
+            let engineInfo = showEngines ? getLunchEngineDisplay(for: schedule, districtId: district.districtId) : ""
+            print("   📅 Schedule: \(schedule.name)\(primaryMark)\(engineInfo)")
         } else {
             print("   📅 Schedules:")
-            for (_, schedule) in applicableSchedules {
-                print("      • \(schedule.name)")
+            for (_, schedule) in sortedSchedules {
+                let primaryMark = (!showEngines && (schedule.isPrimary ?? false)) ? " (Primary)" : ""
+                let engineInfo = showEngines ? getLunchEngineDisplay(for: schedule, districtId: district.districtId) : ""
+                print("      • \(schedule.name)\(primaryMark)\(engineInfo)")
             }
         }
     }
     
+        
     // MARK: - UPDATED: Fixed Period Summary Method
 
-    private func logPeriodSummary() {
+    func logPeriodSummary() {
         let profile = userProfileService.currentProfile
         let assignments = profile.periodAssignments
         let classes = profile.teachingClasses
@@ -219,25 +347,14 @@ class SetupDashboardLogger {
             return
         }
         
-        // Get display periods from ScheduleService (after lunch engine processing)
-        let displayPeriods = ScheduleService.shared.displayPeriods
+        // Get display periods with lunch engine transformation applied
+        let bellPeriods = BellScheduleService.shared.getDisplayPeriodsForPeriodSelection()
+        let displayPeriods = bellPeriods.map { $0.toDisplayPeriod() }
         
         if displayPeriods.isEmpty {
             print("   📅 Period Assignments: No schedule loaded")
             return
         }
-        
-        // Determine which lunch engine is being used
-        let lunchEngine = getLunchEngineName()
-        
-        // Print header with engine info
-        print("")
-        if let engine = lunchEngine {
-            print("   📅 SCHEDULE & CLASSES (\(engine) engine):")
-        } else {
-            print("   📅 SCHEDULE & CLASSES:")
-        }
-        print("")
         
         // Group periods into pre-lunch, lunch block, and post-lunch
         let (preLunch, lunchBlock, postLunch) = groupPeriods(displayPeriods)
@@ -374,7 +491,7 @@ class SetupDashboardLogger {
         
         if period.isOptional {
             icon = "❌"
-            locationText = "Not assigned"
+            locationText = "Unassigned"
         } else if period.isLunch {
             // For lunch periods, show which period they're in
             icon = "✅"
@@ -405,7 +522,7 @@ class SetupDashboardLogger {
             }
         } else {
             icon = "❌"
-            locationText = "Not assigned"
+            locationText = "Unassigned"
         }
         
         print("\(indent)\(icon) \(displayName): \(locationText)")
@@ -425,7 +542,7 @@ class SetupDashboardLogger {
     private func getLocationDisplayName(_ locationId: String) -> String {
         // Check campuses
         if let campus = schoolDataService.selectedCampuses.first(where: { $0.id == locationId }) {
-            return campus.effectiveShortName
+            return campus.effectiveAbbreviation
         }
         
         // Check schools
@@ -495,7 +612,7 @@ class SetupDashboardLogger {
         print("📊 USER PROFILE:")
         logSelectedSchools()
         logSelectedCampuses()
-        logApplicableSchedules()
+        logSchedules(filter: .applicable, showEngines: true)
         print("") // Line break to separate sections
         logPeriodSummary()
         print("") // Line break to separate sections
@@ -521,23 +638,36 @@ class SetupDashboardLogger {
             periodIds = [period.id]
         }
         
-        // Check if ALL constituent periods are assigned
-        let allAssigned = periodIds.allSatisfy { id in
-            assignments.first(where: { $0.periodId == id })?.isAssigned ?? false
-        }
+        // Check if period is assigned - try both direct ID match and constituent IDs
+        let periodStatus: PeriodStatus
         
-        let checkmark = allAssigned ? "✅" : "❌"
-        
-        // Get location (from first assigned period)
-        let location: String
-        if let firstAssignedId = periodIds.first(where: { id in
-            assignments.first(where: { $0.periodId == id })?.isAssigned ?? false
-        }),
-           let locationId = assignments.first(where: { $0.periodId == firstAssignedId })?.locationId {
-            location = getLocationDisplayName(locationId)
+        // First, try direct match with the period's ID (handles consolidated periods like "7-8")
+        if let directMatch = assignments.first(where: { $0.periodId == period.id }) {
+            periodStatus = getPeriodStatus(for: directMatch)
         } else {
-            location = "Not assigned"
+            // Fall back to checking constituent period IDs
+            // Check if ALL constituent periods are assigned
+            let allAssigned = periodIds.allSatisfy { id in
+                assignments.first(where: { $0.periodId == id })?.isAssigned ?? false
+            }
+            
+            if !allAssigned {
+                periodStatus = .unpaid
+            } else {
+                // Get location from first assigned constituent period
+                if let firstAssignedId = periodIds.first(where: { id in
+                    assignments.first(where: { $0.periodId == id })?.isAssigned ?? false
+                }),
+                   let firstPeriod = assignments.first(where: { $0.periodId == firstAssignedId }) {
+                    periodStatus = getPeriodStatus(for: firstPeriod)
+                } else {
+                    periodStatus = .unpaid
+                }
+            }
         }
+        
+        let checkmark = periodStatus.icon
+        let location = periodStatus.locationText(profile: userProfileService.currentProfile)
         
         // Find matching teaching class - CHECK BOTH direct match AND linkedId match
         let matchingClass = classes.first { teachingClass in
@@ -585,12 +715,13 @@ class SetupDashboardLogger {
     // MARK: - Formatting Helpers
     
     private func printHeader(context: String, changedItem: String? = nil) {
+        
         print("")
         print("🏫 [\(context)] DASHBOARD")
         
         // If something specific changed, highlight it
         if let changed = changedItem {
-            print("   🔄 \(changed)")
+            print("   Ã°Å¸â€â€ž \(changed)")
         }
         
         print("============================================================")
@@ -680,7 +811,7 @@ class SetupDashboardLogger {
             case .unpaid:
                 return "❌"
             case .flexible:
-                return "🚗"
+                return "Ã°Å¸Å¡â€”"
             case .assigned:
                 return "✅"
             }

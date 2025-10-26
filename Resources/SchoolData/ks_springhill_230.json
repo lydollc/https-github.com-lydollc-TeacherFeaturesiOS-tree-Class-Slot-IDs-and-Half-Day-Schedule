@@ -1,14 +1,13 @@
 {
-    "version": "5.0.0",
+    "version": "6.0.0",
     "lastUpdated": "2025-01-27",
     "districtId": "ks_springhill_230",
     "districtName": "Spring Hill Unified School District 230",
     "shortDistrictName": "Spring Hill USD 230",
     "state": "KS",
     "timezone": "America/Chicago",
-    
     "lunchConfiguration": {
-        "high": {
+        "default": {
             "engine": "waveSplit",
             "affectedPeriods": ["5"],
             "lunchOptions": {
@@ -80,37 +79,36 @@
                 ]
             }
         },
-        "middle": {
-            "engine": "waveSplit",
-            "affectedPeriods": ["5"],
-            "lunchOptions": {
-                "5A": "Lunch A",
-                "5B": "Lunch B"
-            },
-            "waves": {
-                "lunch5A": [
-                    ["lunch", ["5A"]],
-                    ["class", ["5"], "Period 5 (Part 2)", "5-2"]
-                ],
-                "lunch5B": [
-                    ["class", ["5"], "Period 5 (Part 1)", "5-1"],
-                    ["lunch", ["5B"]]
-                ]
+        "groups": {
+            "middle_school": {
+                "engine": "waveSplit",
+                "affectedPeriods": ["5"],
+                "lunchOptions": {
+                    "5A": "Lunch A",
+                    "5B": "Lunch B"
+                },
+                "waves": {
+                    "lunch5A": [
+                        ["lunch", ["5A"]],
+                        ["class", ["5"], "Period 5 (Part 2)", "5-2"]
+                    ],
+                    "lunch5B": [
+                        ["class", ["5"], "Period 5 (Part 1)", "5-1"],
+                        ["lunch", ["5B"]]
+                    ]
+                }
             }
         }
     },
-    
     "schools": {
-        "high": [
-            {
+        "high": [{
                 "id": "shhs",
                 "name": "Spring Hill High School",
                 "displayName": "Spring Hill HS",
                 "abbreviation": "SHHS",
                 "address": "100 E Nichols St, Spring Hill, KS 66083",
                 "phone": "(913) 592-7200"
-            }
-        ],
+            }],
         "middle": [
             {
                 "id": "fsms",
@@ -139,7 +137,6 @@
         ],
         "elementary": []
     },
-    
     "bellSchedules": {
         "high": {
             "monday_friday": {
@@ -155,7 +152,8 @@
                     ["6-adv", "Period 6/Advisory", "13:03", "13:25"],
                     ["7", "Period 7", "13:30", "14:20"],
                     ["8", "Period 8", "14:25", "15:15"]
-                ]
+                ],
+                "lunchGroupId": "default"
             },
             "tuesday_thursday": {
                 "name": "Gold Schedule (Tuesday & Thursday)",
@@ -170,7 +168,8 @@
                     ["5", "Period 5", "12:35", "13:25"],
                     ["7", "Period 7", "13:30", "14:20"],
                     ["8", "Period 8", "14:25", "15:15"]
-                ]
+                ],
+                "lunchGroupId": "default"
             },
             "wednesday": {
                 "name": "Bronco/PLC Schedule (Wednesday Late Start)",
@@ -185,7 +184,8 @@
                     ["5", "Period 5", "13:05", "13:45"],
                     ["7", "Period 7", "13:50", "14:30"],
                     ["8", "Period 8", "14:35", "15:15"]
-                ]
+                ],
+                "lunchGroupId": "default"
             },
             "testing": {
                 "name": "Testing Schedule",
@@ -200,7 +200,8 @@
                     ["5", "Period 5", "12:55", "13:35"],
                     ["7", "Period 7", "13:40", "14:25"],
                     ["8", "Period 8", "14:30", "15:15"]
-                ]
+                ],
+                "lunchGroupId": "default"
             }
         },
         "middle": {
@@ -217,7 +218,8 @@
                     ["6", "Period 6", "12:50", "13:37"],
                     ["7", "Period 7", "13:41", "14:28"],
                     ["mtss", "MTSS", "14:32", "15:20"]
-                ]
+                ],
+                "lunchGroupId": "middle_school"
             },
             "plc": {
                 "name": "PLC Schedule",
@@ -233,7 +235,8 @@
                     ["6", "Period 6", "13:25", "14:07"],
                     ["7", "Period 7", "14:11", "14:53"],
                     ["advisory", "Advisory", "14:57", "15:20"]
-                ]
+                ],
+                "lunchGroupId": "middle_school"
             },
             "earlyRelease": {
                 "name": "Early Dismissal",
@@ -247,7 +250,8 @@
                     ["5", "Period 5", "10:51", "12:00", {"lunch": true}],
                     ["6", "Period 6", "12:04", "12:40"],
                     ["7", "Period 7", "12:44", "13:20"]
-                ]
+                ],
+                "lunchGroupId": "middle_school"
             }
         }
     }

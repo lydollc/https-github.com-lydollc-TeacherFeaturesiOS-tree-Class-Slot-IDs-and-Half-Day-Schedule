@@ -1,22 +1,41 @@
 {
-    "version": "5.0.0",
+    "version": "6.0.0",
     "lastUpdated": "2025-01-27",
     "districtId": "il_glenbard_87",
     "districtName": "Glenbard Township High School District 87",
     "shortDistrictName": "Glenbard 87",
     "state": "IL",
     "timezone": "America/Chicago",
-    
     "lunchConfiguration": {
-        "engine": "waveSplit",
-        "affectedPeriods": ["4", "5", "6"],
-        "lunchOptions": {
-            "4": "Period 4 Lunch",
-            "5": "Period 5 Lunch",
-            "6": "Period 6 Lunch"
+        "default": {
+            "engine": "waveSplit",
+            "affectedPeriods": ["4", "5", "6"],
+            "lunchOptions": {
+                "4": "Period 4 Lunch",
+                "5": "Period 5 Lunch",
+                "6": "Period 6 Lunch"
+            },
+            "waves": {
+                "lunch4": [
+                    ["lunch", ["4"]],
+                    ["class", ["5"], "Period 5"],
+                    ["class", ["6"], "Period 6"]
+                ],
+                "lunch5": [
+                    ["class", ["4"], "Period 4"],
+                    ["lunch", ["5"]],
+                    ["class", ["6"], "Period 6"]
+                ],
+                "lunch6": [
+                    ["class", ["4"], "Period 4"],
+                    ["class", ["5"], "Period 5"],
+                    ["lunch", ["6"]]
+                ]
+            }
         },
-        "scheduleSpecific": {
-            "wednesday": {
+        "groups": {
+            "odd_block": {
+                "engine": "waveSplit",
                 "affectedPeriods": ["7"],
                 "lunchOptions": {
                     "7A": "Period 7A Lunch",
@@ -39,7 +58,8 @@
                     ]
                 }
             },
-            "thursday": {
+            "even_block": {
+                "engine": "waveSplit",
                 "affectedPeriods": ["8"],
                 "lunchOptions": {
                     "8A": "Period 8A Lunch",
@@ -62,26 +82,8 @@
                     ]
                 }
             }
-        },
-        "waves": {
-            "lunch4": [
-                ["lunch", ["4"]],
-                ["class", ["5"], "Period 5"],
-                ["class", ["6"], "Period 6"]
-            ],
-            "lunch5": [
-                ["class", ["4"], "Period 4"],
-                ["lunch", ["5"]],
-                ["class", ["6"], "Period 6"]
-            ],
-            "lunch6": [
-                ["class", ["4"], "Period 4"],
-                ["class", ["5"], "Period 5"],
-                ["lunch", ["6"]]
-            ]
         }
     },
-    
     "schools": {
         "high": [
             {
@@ -120,13 +122,12 @@
         "middle": [],
         "elementary": []
     },
-    
     "bellSchedules": {
         "high": {
             "monday_friday": {
                 "name": "Regular Schedule (Mondays & Fridays)",
                 "isPrimary": true,
-                "lunchGroupId": "standard",
+                "lunchGroupId": "default",
                 "order": 1,
                 "periods": [
                     ["1", "Period 1", "08:00", "08:43"],
@@ -143,7 +144,7 @@
             "tuesday": {
                 "name": "PLC Schedule (Tuesdays)",
                 "isPrimary": false,
-                "lunchGroupId": "standard",
+                "lunchGroupId": "default",
                 "order": 2,
                 "periods": [
                     ["1", "Period 1", "08:00", "08:43"],
@@ -182,5 +183,5 @@
                 ]
             }
         }
-    },
+    }
 }

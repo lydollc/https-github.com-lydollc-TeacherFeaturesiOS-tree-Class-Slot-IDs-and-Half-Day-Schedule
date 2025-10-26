@@ -1,128 +1,11 @@
-// TestDistrictSelectionView.swift
-// Test harness to verify manual district selection works correctly
+// DistrictSelectionView.swift
+// District selection view with coordinator support
 
 import SwiftUI
 
 struct DistrictSelectionView: View {
-    @State private var showingDistrictSelection = false
-    @State private var selectedDistrictId = ""
-    @State private var districtName = ""
-    @State private var consoleOutput: [String] = []
-    
-    var body: some View {
-        NavigationView {
-            VStack(spacing: 20) {
-                // Current State Display
-                GroupBox("Current State") {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Label("District ID: \(selectedDistrictId.isEmpty ? "None" : selectedDistrictId)", 
-                              systemImage: "building.columns")
-                        Label("District Name: \(districtName.isEmpty ? "None" : districtName)", 
-                              systemImage: "text.quote")
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding()
-                }
-                
-                // Test Actions
-                GroupBox("Test Actions") {
-                    VStack(spacing: 12) {
-                        Button(action: {
-                            showingDistrictSelection = true
-                            addLog("Opening district selection...")
-                        }) {
-                            Label("Test District Selection", systemImage: "play.circle.fill")
-                                .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        
-                        Button(action: clearSelection) {
-                            Label("Clear Selection", systemImage: "trash")
-                                .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.bordered)
-                        .foregroundColor(.red)
-                    }
-                    .padding()
-                }
-                
-                // Console Output
-                GroupBox("Console Output") {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 4) {
-                            ForEach(Array(consoleOutput.enumerated()), id: \.offset) { index, log in
-                                Text("\(index + 1). \(log)")
-                                    .font(.system(.caption, design: .monospaced))
-                                    .foregroundColor(.secondary)
-                            }
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .frame(height: 200)
-                    .padding()
-                }
-                
-                Spacer()
-            }
-            .padding()
-            .navigationTitle("Test: District Selection")
-            .sheet(isPresented: $showingDistrictSelection) {
-                TestableDistrictSelectionView(
-                    onDistrictSelected: { districtId, name in
-                        selectedDistrictId = districtId
-                        districtName = name
-                        addLog("✅ Selected: \(name) (ID: \(districtId))")
-                        showingDistrictSelection = false
-                    },
-                    onCancel: {
-                        addLog("❌ Cancelled district selection")
-                        showingDistrictSelection = false
-                    }
-                )
-            }
-        }
-    }
-    
-    private func clearSelection() {
-        selectedDistrictId = ""
-        districtName = ""
-        addLog("🗑️ Cleared district selection")
-    }
-    
-    private func addLog(_ message: String) {
-        let timestamp = DateFormatter.localizedString(from: Date(), 
-                                                      dateStyle: .none, 
-                                                      timeStyle: .medium)
-        consoleOutput.append("[\(timestamp)] \(message)")
-    }
-}
-
-// MARK: - State Section View
-private struct StateSectionView: View {
-    let state: String
-    let districts: [DistrictIndex]
-    let selectedDistrictId: String
-    let onDistrictTap: (String) -> Void
-    
-    var body: some View {
-        Section(header: Text(state)) {
-            ForEach(districts, id: \.id) { district in
-                DistrictTestRow(
-                    district: district,
-                    isSelected: selectedDistrictId == district.id,
-                    onTap: {
-                        onDistrictTap(district.id)
-                    }
-                )
-            }
-        }
-    }
-}
-
-// MARK: - Simplified District Selection for Testing
-
-struct TestableDistrictSelectionView: View {
     @StateObject private var schoolDataService = SchoolDataService.shared
+    @StateObject private var userProfileService = UserProfileService.shared
     @Environment(\.dismiss) private var dismiss
     
     @State private var searchText = ""
@@ -131,8 +14,30 @@ struct TestableDistrictSelectionView: View {
     @State private var errorMessage = ""
     @State private var showingError = false
     
-    let onDistrictSelected: (String, String) -> Void
+    // Coordinator callbacks
+    let onComplete: () -> Void
+    let onBack: () -> Void
+    let canGoBack: Bool
+    let canCancel: Bool
     let onCancel: () -> Void
+    
+    // MARK: - Initializer
+    
+    init(
+        onComplete: @escaping () -> Void,
+        onBack: @escaping () -> Void,
+        canGoBack: Bool,
+        canCancel: Bool,
+        onCancel: @escaping () -> Void
+    ) {
+        self.onComplete = onComplete
+        self.onBack = onBack
+        self.canGoBack = canGoBack
+        self.canCancel = canCancel
+        self.onCancel = onCancel
+    }
+    
+    // MARK: - Body
     
     var body: some View {
         NavigationView {
@@ -172,13 +77,23 @@ struct TestableDistrictSelectionView: View {
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") {
-                        onCancel()
+                    if canGoBack {
+                        Button("Back") {
+                            onBack()
+                        }
                     }
                 }
                 
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Select") {
+                    if canCancel {
+                        Button("Cancel") {
+                            onCancel()
+                        }
+                    }
+                }
+                
+                ToolbarItem(placement: .bottomBar) {
+                    Button("Continue") {
                         confirmSelection()
                     }
                     .fontWeight(.semibold)
@@ -232,26 +147,53 @@ struct TestableDistrictSelectionView: View {
         guard !selectedDistrictId.isEmpty else { return }
         isLoading = true
         
-        // Test loading the district
-        if schoolDataService.loadDistrict(byId: selectedDistrictId) != nil {
+        // Use Task to defer state updates to the next run loop
+        Task { @MainActor in
             
-            // Find the district name
-            let districtName = allDistricts.first { $0.id == selectedDistrictId }?.name ?? "Unknown"
-            
-            // Success callback
-            onDistrictSelected(selectedDistrictId, districtName)
-        } else {
-            print("❌ TEST: Failed to load district data")
-            errorMessage = "Failed to load district data. Please try again."
-            showingError = true
-            isLoading = false
+            // Load the district
+            if schoolDataService.loadDistrict(byId: selectedDistrictId) != nil {
+                // Save to user profile
+                userProfileService.updateDistrict(selectedDistrictId)
+                
+                // Log comprehensive district overview
+                SetupDashboardLogger.shared.logDistrictOverview(context: "DISTRICT_LOADED")
+                
+                // Call coordinator callback
+                onComplete()
+            } else {
+                print("Failed to load district data")
+                errorMessage = "Failed to load district data. Please try again."
+                showingError = true
+                isLoading = false
+            }
         }
     }
 }
 
-// MARK: - Simple District Row for Testing
+// MARK: - Supporting Views
 
-struct DistrictTestRow: View {
+private struct StateSectionView: View {
+    let state: String
+    let districts: [DistrictIndex]
+    let selectedDistrictId: String
+    let onDistrictTap: (String) -> Void
+    
+    var body: some View {
+        Section(header: Text(state)) {
+            ForEach(districts, id: \.id) { district in
+                DistrictRow(
+                    district: district,
+                    isSelected: selectedDistrictId == district.id,
+                    onTap: {
+                        onDistrictTap(district.id)
+                    }
+                )
+            }
+        }
+    }
+}
+
+private struct DistrictRow: View {
     let district: DistrictIndex
     let isSelected: Bool
     let onTap: () -> Void

@@ -7,6 +7,7 @@ struct TeachingClass: Codable, Identifiable, Equatable {
     let id: UUID
     var name: String                    // "Algebra", "Class 1", etc.
     var constituentPeriods: [String]    // ["4", "6"] or ["7", "8"] or ["1"]
+    var linkedId: String?               // Links split classes: "4-6", "7-8"
     var locationId: String
     var roomNumber: String?
     
@@ -18,18 +19,20 @@ struct TeachingClass: Codable, Identifiable, Equatable {
     // MARK: - Initializer
     
     init(
-        id: UUID = UUID(),
-        name: String,
-        constituentPeriods: [String],
-        locationId: String,
-        roomNumber: String? = nil
-    ) {
-        self.id = id
-        self.name = name
-        self.constituentPeriods = constituentPeriods
-        self.locationId = locationId
-        self.roomNumber = roomNumber
-    }
+            id: UUID = UUID(),
+            name: String,
+            constituentPeriods: [String],
+            linkedId: String? = nil,
+            locationId: String,
+            roomNumber: String? = nil
+        ) {
+            self.id = id
+            self.name = name
+            self.constituentPeriods = constituentPeriods
+            self.linkedId = linkedId
+            self.locationId = locationId
+            self.roomNumber = roomNumber
+        }
     
     // MARK: - Computed Properties
     

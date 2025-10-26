@@ -85,35 +85,6 @@ class BellScheduleService: ObservableObject {
         return nil
     }
     
-    // MARK: - Schedule Variant Handling
-    
-    func hasScheduleVariants() -> Bool {
-        guard let districtData = schoolDataService.currentDistrictData,
-              let bellSchedules = districtData.bellSchedules,
-              let currentSchool = schoolDataService.currentSchool else {
-            return false
-        }
-        
-        // Get school level
-        let schoolLevel = schoolDataService.getSchoolLevel(for: currentSchool) ?? "high"
-        
-        // Get schedules for this level
-        guard let levelSchedules = bellSchedules[schoolLevel] else {
-            return false
-        }
-        
-        for (_, schedule) in levelSchedules {
-            if let appliesTo = schedule.appliesTo,
-               appliesTo.contains(currentSchool.id),
-               let variants = schedule.variants,
-               !variants.isEmpty {
-                return true
-            }
-        }
-        
-        return false
-    }
-    
     func getScheduleForDate(_ date: Date) -> BellSchedule? {
         // For now, just return current schedule
         // Calendar-based overrides can be added later if needed
@@ -185,6 +156,98 @@ class BellScheduleService: ObservableObject {
             !period.period.lowercased().contains("lunch") &&
             !optionalPeriodIds.contains(period.period)
         }
+    }
+    
+    /// Returns periods for display in period selection and assignment views
+    /// Automatically applies lunch engine transformation if applicable
+    func getDisplayPeriodsForPeriodSelection() -> [BellPeriod] {
+        // First, try to get primary schedule for period assignment
+        if let primarySchedule = getPrimaryScheduleForPeriodAssignmentView() {
+            // Use getPeriods() to get periods with optional status applied
+            let periods = primarySchedule.getPeriods()
+            
+            print("🔍 getDisplayPeriodsForPeriodSelection: Got \(periods.count) base periods")
+            
+            // Check if lunch transformation should be applied
+            let shouldTransform = shouldApplyLunchEngineTransformation()
+            print("🔍 shouldApplyLunchEngineTransformation: \(shouldTransform)")
+            
+            if shouldTransform {
+                let transformed = applyLunchEngineTransformation(to: periods)
+                print("🔍 After transformation: \(transformed.count) periods")
+                for period in transformed {
+                    print("   - \(period.id): \(period.name), linkedId: \(period.linkedId ?? "nil")")
+                }
+                return transformed
+            }
+            
+            return periods
+        }
+        
+        // Fallback: Try current bell schedule if primary schedule not found
+        if let currentSchedule = currentBellSchedule {
+            // Use getPeriods() to get periods with optional status applied
+            let periods = currentSchedule.getPeriods()
+            
+            print("🔍 getDisplayPeriodsForPeriodSelection (fallback): Got \(periods.count) base periods")
+            
+            let shouldTransform = shouldApplyLunchEngineTransformation()
+            print("🔍 shouldApplyLunchEngineTransformation (fallback): \(shouldTransform)")
+            
+            if shouldTransform {
+                let transformed = applyLunchEngineTransformation(to: periods)
+                print("🔍 After transformation (fallback): \(transformed.count) periods")
+                for period in transformed {
+                    print("   - \(period.id): \(period.name), linkedId: \(period.linkedId ?? "nil")")
+                }
+                return transformed
+            }
+            
+            return periods
+        }
+        
+        return []
+    }
+    
+    private func shouldApplyLunchEngineTransformation() -> Bool {
+        // Only transform if:
+        // 1. District uses wave-split engine
+        // 2. User has selected a lunch period
+        
+        guard let districtData = schoolDataService.currentDistrictData else {
+            return false
+        }
+        
+        // Check if district has wave-split configuration
+        guard WaveSplitLunchEngine.hasLunchConfiguration(for: districtData.districtId) else {
+            return false
+        }
+        
+        // Check if user has selected a lunch
+        guard LunchSelectionManager.shared.hasSelectedLunch else {
+            return false
+        }
+        
+        return true
+    }
+    
+    private func applyLunchEngineTransformation(to basePeriods: [BellPeriod]) -> [BellPeriod] {
+        guard let districtData = schoolDataService.currentDistrictData else {
+            return basePeriods
+        }
+        
+        // Get the selected lunch from user profile
+        let profile = userProfileService.currentProfile
+        guard let selectedLunch = profile.selectedLunches.values.first, !selectedLunch.isEmpty else {
+            return basePeriods
+        }
+        
+        let engine = WaveSplitLunchEngine()
+        return engine.generateSchedule(
+            baseSchedule: basePeriods,
+            userChoice: selectedLunch,
+            districtId: districtData.districtId
+        )
     }
     
     // MARK: - Variant Selection

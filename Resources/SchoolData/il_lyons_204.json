@@ -1,34 +1,33 @@
 {
-    "version": "5.0.0",
+    "version": "6.0.0",
     "lastUpdated": "2025-01-27",
     "districtId": "il_lyons_204",
     "districtName": "Lyons Township High School District 204",
     "shortDistrictName": "Lyons Township HS D204",
     "state": "IL",
     "timezone": "America/Chicago",
-    
     "lunchConfiguration": {
-        "engine": "waveSplit",
-        "affectedPeriods": ["4", "5"],
-        "lunchOptions": {
-            "4": "Period 4 Lunch",
-            "5": "Period 5 Lunch"
-        },
-        "waves": {
-            "lunch4": [
-                ["lunch", ["4"]],
-                ["class", ["5"], "Period 5"]
-            ],
-            "lunch5": [
-                ["class", ["4"], "Period 4"],
-                ["lunch", ["5"]]
-            ]
+        "default": {
+            "engine": "waveSplit",
+            "affectedPeriods": ["4", "5"],
+            "lunchOptions": {
+                "4": "Period 4 Lunch",
+                "5": "Period 5 Lunch"
+            },
+            "waves": {
+                "lunch4": [
+                    ["lunch", ["4"]],
+                    ["class", ["5"], "Period 5"]
+                ],
+                "lunch5": [
+                    ["class", ["4"], "Period 4"],
+                    ["lunch", ["5"]]
+                ]
+            }
         }
     },
-    
     "schools": {
-        "high": [
-            {
+        "high": [{
                 "id": "lths",
                 "name": "Lyons Township High School",
                 "displayName": "Lyons Township HS",
@@ -37,31 +36,32 @@
                 "phone": "(708) 579-6300",
                 "campuses": [
                     {
-                        "id": "nc",
-                        "name": "North Campus",
-                        "shortName": "North",
+                        "id": "north",
+                        "name": "LTHS North Campus",
+                        "displayName": "North Campus",
+                        "abbreviation": "NC",
                         "address": "100 S Brainard Ave, La Grange, IL 60525",
                         "phone": "(708) 579-6300"
                     },
                     {
-                        "id": "sc",
-                        "name": "South Campus",
-                        "shortName": "South",
+                        "id": "south",
+                        "name": "LTHS South Campus",
+                        "displayName": "South Campus",
+                        "abbreviation": "SC",
                         "address": "4900 S Willow Springs Rd, Western Springs, IL 60558",
                         "phone": "(708) 579-6570"
                     }
                 ]
-            }
-        ],
+            }],
         "middle": [],
         "elementary": []
     },
-    
     "bellSchedules": {
         "high": {
             "regular": {
                 "name": "Regular Schedule",
                 "isPrimary": true,
+                "lunchGroupId": "default",
                 "order": 1,
                 "periods": [
                     ["1", "Period 1", "07:45", "08:33"],
@@ -77,6 +77,7 @@
             "lateStart": {
                 "name": "Late Start Schedule",
                 "isPrimary": false,
+                "lunchGroupId": "default",
                 "order": 2,
                 "periods": [
                     ["1", "Period 1", "09:15", "09:48"],
@@ -92,6 +93,7 @@
             "comm": {
                 "name": "Commmunication Schedule",
                 "isPrimary": false,
+                "lunchGroupId": "default",
                 "order": 3,
                 "periods": [
                     ["1", "Period 1", "07:45", "08:29"],
@@ -107,6 +109,7 @@
             "improvement": {
                 "name": "School Improvement Day Schedule",
                 "isPrimary": false,
+                "lunchGroupId": "default",
                 "order": 4,
                 "periods": [
                     ["1", "Period 1", "07:45", "08:08"],
@@ -122,6 +125,7 @@
             "delayedStart": {
                 "name": "Delayed Start Schedule",
                 "isPrimary": false,
+                "lunchGroupId": "default",
                 "order": 5,
                 "periods": [
                     ["1", "Period 1", "10:00", "10:25"],
@@ -135,5 +139,5 @@
                 ]
             }
         }
-    },
+    }
 }
